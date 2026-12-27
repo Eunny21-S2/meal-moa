@@ -1,0 +1,19 @@
+.week { display: grid; gap: 12px; padding: 12px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.days button { display: grid; justify-items: center; padding: 6px 0; border: 1px solid transparent; border-radius: 8px; background: none; line-height: 1.35; }
+.days button:hover { border-color: var(--line); }
+.days b { font-size: 1.125rem; }
+.days small, .days span { font-size: 0.8125rem; color: var(--ink-soft); }
+.days button[aria-pressed='true'] { background: var(--green); color: #fff; }
+.days button[aria-pressed='true'] :is(small, span) { color: #fff; }
+.columns { display: grid; gap: 16px; align-items: start; }
+.items { display: grid; gap: 4px; font-size: 1.125rem; }
+.items li:first-child { font-weight: 700; }
+.items li { padding: 6px 0; border-bottom: 1px solid var(--ground); }
+.comment { padding: 12px; border-radius: 8px; background: var(--ground); }
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choice button { min-height: 60px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 1.125rem; font-weight: 700; }
+.choice .attend[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+.choice .absent[aria-pressed='true'] { background: var(--red); border-color: var(--red); color: #fff; }
+.choice button:disabled { opacity: 0.55; }
+@media (min-width: 761px) { .columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }

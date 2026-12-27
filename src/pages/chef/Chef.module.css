@@ -1,0 +1,16 @@
+.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.outline ul { padding: 8px 0 0 20px; list-style: disc; }
+.groups { display: grid; border-top: 1px solid var(--line); }
+.groups details { border-bottom: 1px solid var(--line); }
+.groups summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; font-weight: 600; }
+.groups summary b { font-size: 1.375rem; }
+.groups p { padding-bottom: 12px; }
+.week { display: grid; }
+.week li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 10px 8px; border-bottom: 1px solid var(--ground); }
+.week b { width: 72px; }
+.today { background: var(--green-soft); border-radius: 8px; }
+.today :global(.tag.ok) { background: #fff; }
+.status { display: inline-flex; gap: 6px; align-items: center; }
+.overtime { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.more { display: grid; padding: 4px 16px; }
+.more a { display: flex; align-items: center; gap: 12px; min-height: 54px; color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--ground); }

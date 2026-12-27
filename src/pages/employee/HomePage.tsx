@@ -1,0 +1,69 @@
+import { Link } from 'react-router'
+import { useDemo } from '../../app/DemoContext'
+import { ChefAvatar } from '../../components/Avatar'
+import { RequestTag } from '../../components/ui'
+import { addDays, longDate, startOfMonth, startOfWeek } from '../../lib/date'
+import { MEAL_LABEL, MEALS } from '../../lib/mealRules'
+import { holidays, myRecords } from '../../mocks/data'
+import type { Menu } from '../../types'
+import css from './HomePage.module.css'
+
+export function HomePage() {
+  const { now, publicMenu, isNew, myRequest } = useDemo()
+  const tomorrow = addDays(now.date, 1)
+  const upcoming = [now.date, tomorrow]
+    .filter((date) => !holidays.includes(date))
+    .flatMap((date) => MEALS.map((meal) => publicMenu(date, meal)))
+    .filter((m): m is Menu => m !== undefined)
+  const comments = upcoming.filter((m) => m.comment)
+  const countSince = (from: string) => myRecords.filter((r) => r.date >= from && r.date <= now.date).length
+
+  return (
+    <div className="stack">
+      <h1>{longDate(now.date)}</h1>
+
+      <section className="stack" aria-labelledby="menu-title">
+        <h2 id="menu-title">메뉴 알림</h2>
+        {upcoming.length === 0 && <p className="card">아직 공개된 메뉴가 없습니다. 식사 신청은 할 수 있어요.</p>}
+        <div className={css.menus}>
+          {upcoming.map((m) => (
+            <Link key={m.date + m.meal} to={`/meals?date=${m.date}&meal=${m.meal}`} className={`card ${css.menu}`}>
+              <span className="row">
+                <b>{m.date === now.date ? '오늘' : '내일'} {MEAL_LABEL[m.meal]}</b>
+                {isNew(m) && <span className="tag new">NEW</span>}
+                {m.editedAt && <span className="tag edit">메뉴 수정</span>}
+              </span>
+              <span className={css.items}>{m.items.join(', ')}</span>
+              <span className="row small soft">내 신청 <RequestTag value={myRequest(m.date, m.meal)} /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="stack" aria-labelledby="comment-title">
+        <h2 id="comment-title">요리사 코멘트</h2>
+        {comments.length === 0 && <p className="card soft">등록된 코멘트가 없습니다.</p>}
+        {comments.map((m) => (
+          <div key={m.date + m.meal} className={`card ${css.comment}`}>
+            <ChefAvatar color="#b8371d" size={40} />
+            <div><p>{m.comment}</p><p className="small soft">{m.date === now.date ? '오늘' : '내일'} {MEAL_LABEL[m.meal]}</p></div>
+          </div>
+        ))}
+      </section>
+
+      <section className="stack" aria-labelledby="record-title">
+        <h2 id="record-title">나의 이용 기록</h2>
+        <Link to="/my" className={`card ${css.record}`}>
+          <span>이번 주<b>{countSince(startOfWeek(now.date))}회</b></span>
+          <span>이번 달<b>{countSince(startOfMonth(now.date))}회</b></span>
+          <span className="small soft">요리사가 확정한 실제 참석 기준</span>
+        </Link>
+      </section>
+
+      <div className="row">
+        <Link className="btn" to="/guestbook">방명록 보기</Link>
+        <Link className="btn" to="/overtime">시간 외 식사 신청</Link>
+      </div>
+    </div>
+  )
+}

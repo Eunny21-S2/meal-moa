@@ -1,0 +1,16 @@
+.profiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.profiles button { padding: 3px; line-height: 0; border: 3px solid transparent; border-radius: 50%; background: none; }
+.profiles button[aria-pressed='true'] { border-color: var(--green); }
+.totals { display: flex; flex-wrap: wrap; gap: 8px 40px; }
+.totals b { display: block; font-size: 1.75rem; line-height: 1.2; color: var(--ink); }
+.bars { display: flex; justify-content: space-around; margin-top: 8px; }
+.bars li { position: relative; flex: 1; max-width: 88px; text-align: center; font-size: 0.875rem; color: var(--ink-soft); border-radius: 6px; }
+.plot { height: 152px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid #93a099; margin-bottom: 4px; }
+.plot b { color: var(--ink); }
+.plot i { width: 24px; border-radius: 4px 4px 0 0; background: #2f7d61; }
+.bars li:hover i, .bars li:focus i { background: var(--green); }
+.tip { position: absolute; z-index: 1; top: -4px; left: 50%; translate: -50%; padding: 4px 8px; border-radius: 6px; background: var(--ink); color: #fff; white-space: nowrap; visibility: hidden; pointer-events: none; }
+.bars li:hover .tip, .bars li:focus .tip { visibility: visible; }
+.dates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 32px; padding: 4px 0 8px; }
+.dates li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--ground); }
+.dates span { color: var(--ink-soft); }

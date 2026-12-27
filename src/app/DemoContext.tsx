@@ -1,0 +1,80 @@
+/** 프로토타입용 메모리 상태. 새로고침하면 초기화되며 서버로 전송하지 않는다. */
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import { mealKey, POST_DAILY_LIMIT, POST_MAX_LENGTH, requestPhase, textLength, type Now } from '../lib/mealRules'
+import {
+  buildRequests, CURRENT_EMPLOYEE_ID, DEMO_TIMES, DEMO_TODAY, employees, holidays,
+  initialOvertime, initialPosts, menus, type RequestMap,
+} from '../mocks/data'
+import type { GuestPost, MealRequest, MealType, Menu, OvertimeRequest, Role } from '../types'
+
+function useDemoState() {
+  const [role, setRole] = useState<Role | null>(null)
+  const [time, setTime] = useState(DEMO_TIMES[0].time)
+  const [requests, setRequests] = useState<RequestMap>(buildRequests)
+  const [posts, setPosts] = useState<GuestPost[]>(initialPosts)
+  const [overtime, setOvertimeList] = useState<OvertimeRequest[]>(initialOvertime)
+  const [seenMenus, setSeenMenus] = useState<string[]>([])
+  const [profileId, setProfileId] = useState(employees[0].profileId)
+
+  const now: Now = { date: DEMO_TODAY, time }
+  const me = { ...employees[0], profileId }
+  const postsToday = posts.filter((p) => p.authorId === me.id && p.createdOn === now.date).length
+  const validText = (text: string) => text.trim() !== '' && textLength(text.trim()) <= POST_MAX_LENGTH
+
+  return {
+    role, setRole, time, setTime, now, me, setProfileId, requests, posts, overtime, postsToday,
+    findEmployee: (id: string) => (id === me.id ? me : employees.find((e) => e.id === id)),
+
+    /** 직원에게 보이는 식단. 공개 전 내용은 절대 넘기지 않는다. */
+    publicMenu: (date: string, meal: MealType): Menu | undefined => {
+      const menu = menus.find((m) => m.date === date && m.meal === meal)
+      return menu?.status === 'published' ? menu : undefined
+    },
+    isNew: (menu: Menu) => menu.date >= now.date && !seenMenus.includes(mealKey(menu.date, menu.meal)),
+    markSeen: (key: string) => setSeenMenus((prev) => (prev.includes(key) ? prev : [...prev, key])),
+
+    myRequest: (date: string, meal: MealType): MealRequest | undefined =>
+      requests[mealKey(date, meal)]?.[CURRENT_EMPLOYEE_ID],
+    setMyRequest: (date: string, meal: MealType, value: MealRequest) => {
+      if (holidays.includes(date) || requestPhase(date, meal, now) !== 'open') return
+      const key = mealKey(date, meal)
+      setRequests((prev) => ({ ...prev, [key]: { ...prev[key], [CURRENT_EMPLOYEE_ID]: value } }))
+    },
+
+    addPost: (text: string, color: string) => {
+      if (!validText(text) || postsToday >= POST_DAILY_LIMIT) return
+      setPosts((prev) => [
+        { id: crypto.randomUUID(), authorId: me.id, text: text.trim(), color, createdOn: now.date, edited: false },
+        ...prev,
+      ])
+    },
+    editPost: (id: string, text: string, color: string) => {
+      if (!validText(text)) return
+      setPosts((prev) =>
+        prev.map((p) => (p.id === id && p.authorId === me.id ? { ...p, text: text.trim(), color, edited: true } : p)),
+      )
+    },
+
+    myOvertime: overtime.find((o) => o.employeeId === me.id && o.date === now.date),
+    /** 당일 신청만 가능하므로 날짜는 항상 오늘이다. null이면 취소한다. */
+    setMyOvertime: (value: string | null) => {
+      if (value !== null && value < now.time) return
+      setOvertimeList((prev) => {
+        const others = prev.filter((o) => o.employeeId !== me.id)
+        return value === null ? others : [...others, { employeeId: me.id, date: now.date, time: value }]
+      })
+    },
+  }
+}
+
+const DemoContext = createContext<ReturnType<typeof useDemoState> | null>(null)
+
+export function DemoProvider({ children }: { children: ReactNode }) {
+  return <DemoContext value={useDemoState()}>{children}</DemoContext>
+}
+
+export function useDemo() {
+  const value = useContext(DemoContext)
+  if (!value) throw new Error('DemoProvider 안에서만 사용할 수 있습니다.')
+  return value
+}

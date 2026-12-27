@@ -1,0 +1,4 @@
+.columns { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.wheels { display: flex; justify-content: center; gap: 24px; }
+.status { font-size: 1.125rem; }
+.list { padding: 8px 0 0 20px; list-style: disc; }
