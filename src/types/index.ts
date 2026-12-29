@@ -44,6 +44,18 @@ export interface OvertimeRequest {
   employeeId: string
   date: string
   time: string
+  /** 요리사가 확인한 실제 식사 여부 */
+  ate?: boolean
+}
+
+/** 시간 외에 먹어도 되는 음식과 안 되는 음식. 등록한 날에만 보인다. */
+export interface FoodNotice {
+  /** 다시 공지하면 바뀐다. 직원이 이미 본 공지인지 구분한다. */
+  id: number
+  date: string
+  at: string
+  ok: string[]
+  no: string[]
 }
 
 /** 요리사가 확정한 실제 참석 결과 */

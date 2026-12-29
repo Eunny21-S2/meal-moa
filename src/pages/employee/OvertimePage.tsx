@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { useDemo } from '../../app/DemoContext'
+import { FoodNoticeView } from '../../components/FoodNoticeView'
 import { WheelPicker } from '../../components/WheelPicker'
 import { longDate } from '../../lib/date'
-import { overtimeNotice } from '../../mocks/data'
 import css from './OvertimePage.module.css'
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
 const MINUTES = ['00', '15', '30', '45']
 
 export function OvertimePage() {
-  const { now, myOvertime, setMyOvertime } = useDemo()
+  const { now, foodNotice, myOvertime, setMyOvertime } = useDemo()
   const [picked, setPicked] = useState(myOvertime?.time ?? '19:00')
 
   // 이미 지난 시각은 목록에서 뺀다. 시연용 시각은 항상 23:45 이전이다.
@@ -55,8 +55,7 @@ export function OvertimePage() {
 
         <section className="card stack" aria-labelledby="food-title">
           <h2 id="food-title">요리사 음식 안내</h2>
-          <div><span className="tag ok">먹어도 돼요</span><ul className={css.list}>{overtimeNotice.ok.map((t) => <li key={t}>{t}</li>)}</ul></div>
-          <div><span className="tag no">먹으면 안 돼요</span><ul className={css.list}>{overtimeNotice.no.map((t) => <li key={t}>{t}</li>)}</ul></div>
+          {foodNotice ? <FoodNoticeView notice={foodNotice} /> : <p className="soft">오늘 등록된 안내가 없습니다.</p>}
         </section>
       </div>
     </div>

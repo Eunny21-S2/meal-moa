@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useDemo } from '../../app/DemoContext'
 import { ChefAvatar } from '../../components/Avatar'
+import { Dialog } from '../../components/Dialog'
+import { FoodNoticeView } from '../../components/FoodNoticeView'
 import { RequestTag, Segments } from '../../components/ui'
 import { addDays, longDate, startOfMonth, startOfWeek } from '../../lib/date'
 import { MEAL_LABEL, MEALS } from '../../lib/mealRules'
@@ -10,7 +12,7 @@ import type { MealType, Menu } from '../../types'
 import css from './HomePage.module.css'
 
 export function HomePage() {
-  const { now, myRecords, publicMenu, isNew, myRequest } = useDemo()
+  const { now, myRecords, publicMenu, isNew, myRequest, foodNotice, noticeIsNew, markNoticeSeen } = useDemo()
   const [meal, setMeal] = useState<MealType>('lunch')
   const tomorrow = addDays(now.date, 1)
   const upcoming = [now.date, tomorrow]
@@ -26,6 +28,12 @@ export function HomePage() {
   return (
     <div className="stack">
       <h1>{longDate(now.date)}</h1>
+      {foodNotice && noticeIsNew && (
+        <Dialog title="시간 외 음식 공지" onClose={markNoticeSeen}>
+          <FoodNoticeView notice={foodNotice} />
+          <button type="button" className="btn primary" onClick={markNoticeSeen}>확인했어요</button>
+        </Dialog>
+      )}
 
       <section className="stack" aria-labelledby="menu-title">
         <h2 id="menu-title">메뉴 알림</h2>

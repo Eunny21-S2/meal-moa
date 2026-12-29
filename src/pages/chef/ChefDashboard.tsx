@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useDemo } from '../../app/DemoContext'
+import { FoodNoticeView } from '../../components/FoodNoticeView'
 import { longDate } from '../../lib/date'
 import { DEADLINE_LABEL, MEAL_LABEL, MEALS, mealKey, requestPhase } from '../../lib/mealRules'
 import { employees } from '../../mocks/data'
@@ -11,7 +12,7 @@ import { MenuDialog } from './MenuDialog'
 import { MenuStatus } from './MenuStatus'
 
 export function ChefDashboard() {
-  const { now, requests, overtime, findEmployee } = useDemo()
+  const { now, requests, overtime, foodNotice, findEmployee } = useDemo()
   const [popup, setPopup] = useState<{ type: 'people' | 'menu'; meal: MealType } | null>(null)
 
   return (
@@ -50,6 +51,10 @@ export function ChefDashboard() {
             <li key={o.employeeId}><b>{o.time}</b> {findEmployee(o.employeeId)?.name}</li>
           ))}
         </ul>
+        <div className={`stack ${css.food}`}>
+          <h3>공지된 음식</h3>
+          {foodNotice ? <FoodNoticeView notice={foodNotice} /> : <p className="soft">오늘 공지한 음식이 없습니다.</p>}
+        </div>
       </section>
     </div>
   )

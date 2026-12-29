@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useState } from 'react'
 import { useDemo } from '../../app/DemoContext'
 import { Dialog } from '../../components/Dialog'
 import { longDate } from '../../lib/date'
@@ -6,6 +6,7 @@ import { MEAL_LABEL, mealKey } from '../../lib/mealRules'
 import { menuText, shareMenu } from '../../lib/shareMenu'
 import type { MealType, MenuDraft } from '../../types'
 import css from './Chef.module.css'
+import { cleanLines, LineInputs } from './LineInputs'
 import { PhotoPicker } from './PhotoPicker'
 
 const BLANK = ['', '', '', '', '']
@@ -18,8 +19,6 @@ const SHARE_MESSAGE = {
 export function MenuDialog({ date, meal, onClose }: { date: string; meal: MealType; onClose: () => void }) {
   const { now, menus, menuDrafts, setMenuDraft, confirmMenu } = useDemo()
   const [shared, setShared] = useState<keyof typeof SHARE_MESSAGE | null>(null)
-  const list = useRef<HTMLOListElement>(null)
-  const adding = useRef(false)
 
   const menu = menus.find((m) => m.date === date && m.meal === meal)
   const past = date < now.date
@@ -27,37 +26,17 @@ export function MenuDialog({ date, meal, onClose }: { date: string; meal: MealTy
     ?? { lines: menu?.items ?? BLANK, comment: menu?.comment ?? '', photos: menu?.photos ?? [] }
   const { lines, photos } = draft
   const comment = draft.comment.trim()
-  const items = [...new Set(lines.map((line) => line.trim()).filter(Boolean))]
+  const items = cleanLines(lines)
   const published = menu?.status === 'published'
   const confirmed = published && items.join('\n') === menu.items.join('\n')
     && comment === (menu.comment ?? '') && photos.join('\n') === menu.photos.join('\n')
 
   const update = (next: Partial<MenuDraft>) => { setShared(null); setMenuDraft(date, meal, { ...draft, ...next }) }
-  const change = (next: string[]) => update({ lines: next })
-  const add = () => { adding.current = true; change([...lines, '']) }
-  const onEnter = (e: KeyboardEvent, i: number) => {
-    // 한글 조합 중에 누른 Enter는 글자 확정이므로 넘어가지 않는다.
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
-    e.preventDefault()
-    if (i === lines.length - 1) add()
-    else list.current?.querySelectorAll('input')[i + 1]?.focus()
-  }
 
   return (
     <Dialog title={`${MEAL_LABEL[meal]} ${past ? '최종 메뉴 수정' : '식단 입력'}`} onClose={onClose}>
       <p className="small soft">{longDate(date)} · 한 칸에 메뉴 하나씩 입력하세요.</p>
-      <ol ref={list} className={css.lines}>
-        {lines.map((line, i) => (
-          <li key={i}>
-            <input value={line} maxLength={30} aria-label={`메뉴 ${i + 1}`} placeholder={`메뉴 ${i + 1}`}
-              autoFocus={adding.current} enterKeyHint="next" onKeyDown={(e) => onEnter(e, i)}
-              onChange={(e) => change(lines.map((old, n) => (n === i ? e.target.value : old)))} />
-            <button type="button" className="btn" aria-label={`메뉴 ${i + 1} 칸 삭제`} disabled={lines.length === 1}
-              onClick={() => change(lines.filter((_, n) => n !== i))}>✕</button>
-          </li>
-        ))}
-      </ol>
-      <button type="button" className="btn" onClick={add}>+ 칸 추가</button>
+      <LineInputs label="메뉴" lines={lines} onChange={(next) => update({ lines: next })} />
 
       <label className="field">
         <span>요리사 코멘트 <span className="small soft">(선택)</span></span>

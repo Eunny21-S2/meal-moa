@@ -5,7 +5,7 @@
 import { addDays, oneYearBefore } from '../lib/date'
 import { MEALS, mealKey } from '../lib/mealRules'
 import type {
-  AttendanceRecord, ChefAbsence, Employee, GuestPost, MealRequest, Menu, OvertimeRequest, ShoppingItem,
+  AttendanceRecord, ChefAbsence, Employee, FoodNotice, GuestPost, MealRequest, Menu, OvertimeRequest, ShoppingItem,
 } from '../types'
 
 export const DEMO_TODAY = '2026-12-28'
@@ -98,7 +98,8 @@ export const absences: ChefAbsence[] = [
   { date: '2026-12-30', time: '14:00~17:00', note: '외부 교육으로 자리를 비웁니다. 저녁은 정상 운영합니다.' },
 ]
 
-export const overtimeNotice = {
+export const initialNotice: FoodNotice = {
+  id: 1, date: DEMO_TODAY, at: '08:00',
   ok: ['냉장고 왼쪽 칸의 반찬', '전기밥솥에 남은 밥', '컵라면'],
   no: ['냉장고 아래 칸의 돈가스 (내일 점심 재료)', '큰 냄비의 육수'],
 }

@@ -3,9 +3,9 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { canRecordResult, MEALS, mealKey, POST_DAILY_LIMIT, POST_MAX_LENGTH, requestPhase, textLength, type Now } from '../lib/mealRules'
 import {
   buildRequests, CURRENT_EMPLOYEE_ID, DEMO_TIMES, DEMO_TODAY, employees, holidays,
-  initialMenus, initialOvertime, initialPosts, initialRecords, initialShopping, past, type RequestMap, type ResultMap,
+  initialMenus, initialNotice, initialOvertime, initialPosts, initialRecords, initialShopping, past, type RequestMap, type ResultMap,
 } from '../mocks/data'
-import type { AttendanceRecord, GuestPost, MealRequest, MealType, Menu, MenuDraft, OvertimeRequest, Role, ShoppingItem } from '../types'
+import type { AttendanceRecord, FoodNotice, GuestPost, MealRequest, MealType, Menu, MenuDraft, OvertimeRequest, Role, ShoppingItem } from '../types'
 
 function useDemoState() {
   const [role, setRole] = useState<Role | null>(null)
@@ -21,6 +21,10 @@ function useDemoState() {
   const [menuDrafts, setMenuDrafts] = useState<Record<string, MenuDraft>>({})
   const [posts, setPosts] = useState<GuestPost[]>(initialPosts)
   const [overtime, setOvertimeList] = useState<OvertimeRequest[]>(initialOvertime)
+  const [notice, setNotice] = useState<FoodNotice | undefined>(initialNotice)
+  const [noticeDraft, setNoticeDraft] = useState<Pick<FoodNotice, 'ok' | 'no'> | null>(null)
+  /** 직원이 메인 화면 팝업에서 확인한 마지막 공지 */
+  const [seenNoticeId, setSeenNoticeId] = useState<number | null>(null)
   const [shopping, setShopping] = useState<ShoppingItem[]>(initialShopping)
   const [seenMenus, setSeenMenus] = useState<string[]>([])
   const [profileId, setProfileId] = useState(employees[0].profileId)
@@ -50,6 +54,8 @@ function useDemoState() {
       return { date, meal: meal as MealType }
     }),
   ].sort((a, b) => a.date.localeCompare(b.date) || MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal))
+
+  const foodNotice = notice?.date === now.date ? notice : undefined
 
   return {
     myRecords,
@@ -125,6 +131,25 @@ function useDemoState() {
       )
     },
 
+    foodNotice,
+    noticeIsNew: foodNotice !== undefined && foodNotice.id !== seenNoticeId,
+    markNoticeSeen: () => setSeenNoticeId(foodNotice?.id ?? null),
+    noticeDraft,
+    setNoticeDraft,
+    publishNotice: (value: Pick<FoodNotice, 'ok' | 'no'>) => {
+      if (value.ok.length + value.no.length === 0) return
+      setNotice({ ...value, id: Date.now(), date: now.date, at: now.time })
+      setNoticeDraft(null)
+    },
+    /** 직원 화면에서만 내리고, 적은 내용은 입력 칸에 남겨 다시 올릴 수 있게 한다. */
+    removeNotice: () => {
+      if (foodNotice) setNoticeDraft((prev) => prev ?? { ok: [...foodNotice.ok, ''], no: [...foodNotice.no, ''] })
+      setNotice(undefined)
+    },
+
+    setOvertimeAte: (employeeId: string, ate: boolean) =>
+      setOvertimeList((prev) => prev.map((o) =>
+        (o.employeeId === employeeId && o.date === now.date && o.time <= now.time ? { ...o, ate } : o))),
     myOvertime: overtime.find((o) => o.employeeId === me.id && o.date === now.date),
     /** 당일 신청만 가능하므로 날짜는 항상 오늘이다. null이면 취소한다. */
     setMyOvertime: (value: string | null) => {

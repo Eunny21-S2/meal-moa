@@ -11,7 +11,7 @@ import type { AttendanceRecord } from '../../types'
 import css from './MyPage.module.css'
 
 export function MyPage() {
-  const { now, me, myRecords, setProfileId } = useDemo()
+  const { now, me, myRecords, myOvertime, setProfileId } = useDemo()
   const [mode, setMode] = useState<'week' | 'month'>('week')
   const [week, setWeek] = useState(startOfWeek(now.date))
   const [month, setMonth] = useState(startOfMonth(now.date))
@@ -21,7 +21,7 @@ export function MyPage() {
   const to = mode === 'week' ? addDays(week, 6) : endOfMonth(month)
   const inRange = (date: string) => date >= from && date <= to
   const records = myRecords.filter((r) => inRange(r.date))
-  const overtime = myOvertimeDates.filter(inRange)
+  const overtime = [...myOvertimeDates, ...(myOvertime?.ate ? [myOvertime.date] : [])].filter(inRange)
   const move = (step: number) =>
     mode === 'week' ? setWeek(addDays(week, step * 7)) : setMonth(addMonths(month, step))
   const unit = mode === 'week' ? '주' : '달'

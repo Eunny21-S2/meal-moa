@@ -15,10 +15,7 @@ export const CHEF_PAGES: ChefPage[] = [
   { path: '/chef/menus', title: '식단 관리', short: '식단', icon: 'calendar', primary: true, sections: [] },
   { path: '/chef/attendance', title: '식수·참석 관리', short: '식수', icon: 'people', primary: true, sections: [] },
   { path: '/chef/shopping', title: '장보기 목록', short: '장보기', icon: 'cart', primary: true, sections: [] },
-  { path: '/chef/overtime', title: '시간 외·음식 공지', short: '시간 외', icon: 'clock', sections: [
-    { title: '오늘 방문 예정자', items: ['이름과 예상 시간', '실제 식사 여부 확인'] },
-    { title: '음식 공지', items: ['먹어도 되는 음식', '먹으면 안 되는 음식'] },
-  ] },
+  { path: '/chef/overtime', title: '시간 외·음식 공지', short: '시간 외', icon: 'clock', sections: [] },
   { path: '/chef/schedule', title: '휴무·부재 일정', short: '휴무', icon: 'calendar', sections: [
     { title: '구내식당 휴무', items: ['휴무일 지정과 해제', '휴무일에는 식사 신청 차단'] },
     { title: '요리사 부재', items: ['날짜 또는 시간대와 안내 작성', '사유는 선택 입력'] },

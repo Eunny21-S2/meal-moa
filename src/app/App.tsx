@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage, PendingPage, SignupPage } from '../pages/auth/AuthPages'
 import { AttendancePage } from '../pages/chef/AttendancePage'
 import { ChefDashboard } from '../pages/chef/ChefDashboard'
+import { ChefOvertimePage } from '../pages/chef/ChefOvertimePage'
 import { ChefMorePage, ChefOutlinePage } from '../pages/chef/ChefOutlinePage'
 import { CHEF_PAGES } from '../pages/chef/chefPages'
 import { MenusPage } from '../pages/chef/MenusPage'
@@ -42,6 +43,7 @@ export function App() {
           <Route path="/chef/more" element={<ChefMorePage />} />
           <Route path="/chef/attendance" element={<AttendancePage />} />
           <Route path="/chef/shopping" element={<ShoppingPage />} />
+          <Route path="/chef/overtime" element={<ChefOvertimePage />} />
           <Route path="/chef/menus" element={<MenusPage />} />
           {CHEF_PAGES.filter((page) => page.sections.length > 0).map((page) => (
             <Route key={page.path} path={page.path} element={<ChefOutlinePage page={page} />} />
