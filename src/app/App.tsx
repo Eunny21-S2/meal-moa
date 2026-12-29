@@ -3,6 +3,7 @@ import { LoginPage, PendingPage, SignupPage } from '../pages/auth/AuthPages'
 import { ChefDashboard } from '../pages/chef/ChefDashboard'
 import { ChefMorePage, ChefOutlinePage } from '../pages/chef/ChefOutlinePage'
 import { CHEF_PAGES } from '../pages/chef/chefPages'
+import { MenusPage } from '../pages/chef/MenusPage'
 import { GuestbookPage } from '../pages/employee/GuestbookPage'
 import { HomePage } from '../pages/employee/HomePage'
 import { MealsPage } from '../pages/employee/MealsPage'
@@ -37,7 +38,8 @@ export function App() {
         <Route element={<ChefLayout />}>
           <Route path="/chef" element={<ChefDashboard />} />
           <Route path="/chef/more" element={<ChefMorePage />} />
-          {CHEF_PAGES.map((page) => (
+          <Route path="/chef/menus" element={<MenusPage />} />
+          {CHEF_PAGES.filter((page) => page.sections.length > 0).map((page) => (
             <Route key={page.path} path={page.path} element={<ChefOutlinePage page={page} />} />
           ))}
         </Route>

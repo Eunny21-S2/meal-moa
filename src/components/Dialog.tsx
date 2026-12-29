@@ -12,7 +12,12 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
   }, [])
   return (
     <dialog ref={ref} className={css.dialog} aria-labelledby={titleId}
-      onCancel={(e) => { e.preventDefault(); onClose() }}
+      onCancel={(e) => {
+        // 파일 선택 창을 취소해도 cancel 이벤트가 올라오므로 팝업 자신의 것만 처리한다.
+        if (e.target !== e.currentTarget) return
+        e.preventDefault()
+        onClose()
+      }}
       onPointerDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className={`stack ${css.body}`}>
         <div className="row between">

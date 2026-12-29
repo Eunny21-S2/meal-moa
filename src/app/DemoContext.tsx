@@ -5,7 +5,7 @@ import {
   buildRequests, CURRENT_EMPLOYEE_ID, DEMO_TIMES, DEMO_TODAY, employees, holidays,
   initialMenus, initialOvertime, initialPosts, type RequestMap,
 } from '../mocks/data'
-import type { GuestPost, MealRequest, MealType, Menu, OvertimeRequest, Role } from '../types'
+import type { GuestPost, MealRequest, MealType, Menu, MenuDraft, OvertimeRequest, Role } from '../types'
 
 function useDemoState() {
   const [role, setRole] = useState<Role | null>(null)
@@ -15,7 +15,7 @@ function useDemoState() {
   const [seenRequests, setSeenRequests] = useState<RequestMap>(requests)
   const [menus, setMenus] = useState<Menu[]>(initialMenus)
   /** 요리사가 입력 중인 식단. 확정하기 전에는 직원에게 보이지 않는다. */
-  const [menuDrafts, setMenuDrafts] = useState<Record<string, string[]>>({})
+  const [menuDrafts, setMenuDrafts] = useState<Record<string, MenuDraft>>({})
   const [posts, setPosts] = useState<GuestPost[]>(initialPosts)
   const [overtime, setOvertimeList] = useState<OvertimeRequest[]>(initialOvertime)
   const [seenMenus, setSeenMenus] = useState<string[]>([])
@@ -49,16 +49,16 @@ function useDemoState() {
     },
     menus,
     menuDrafts,
-    setMenuDraft: (date: string, meal: MealType, lines: string[]) =>
-      setMenuDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: lines })),
-    /** 식단을 확정해 직원에게 공개한다. 이미 공개한 식단이면 수정 시각을 남긴다. */
-    confirmMenu: (date: string, meal: MealType, items: string[]) => {
-      if (items.length === 0) return
+    setMenuDraft: (date: string, meal: MealType, draft: MenuDraft) =>
+      setMenuDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: draft })),
+    /** 식단을 확정해 직원에게 공개한다. 공개한 메뉴를 바꾸면 수정 시각과 최초 공개 메뉴를 남긴다. */
+    confirmMenu: (date: string, meal: MealType, value: Pick<Menu, 'items' | 'comment' | 'photos'>) => {
+      if (value.items.length === 0 || holidays.includes(date)) return
       const at = `${now.date} ${now.time}`
       const old = menus.find((m) => m.date === date && m.meal === meal)
       const next: Menu = old?.status === 'published'
-        ? { ...old, items, editedAt: at }
-        : { photoCount: 0, ...old, date, meal, items, status: 'published', publishedAt: at }
+        ? { ...old, ...value, ...(old.items.join('\n') !== value.items.join('\n') && { editedAt: at, firstItems: old.firstItems ?? old.items }) }
+        : { date, meal, ...value, status: 'published', publishedAt: at }
       setMenus((prev) => [...prev.filter((m) => m !== old), next])
       setMenuDrafts(({ [mealKey(date, meal)]: _done, ...rest }) => rest)
     },

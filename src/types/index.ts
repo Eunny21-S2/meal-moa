@@ -18,8 +18,17 @@ export interface Menu {
   comment?: string
   publishedAt?: string
   editedAt?: string
-  /** 실제 사진 대신 자리만 표시한다 (최대 3) */
-  photoCount: number
+  /** 사진 주소 (최대 3) */
+  photos: string[]
+  /** 공개 후 메뉴를 수정했을 때만 남기는 최초 공개 메뉴 */
+  firstItems?: string[]
+}
+
+/** 요리사가 확정하기 전의 입력 내용 */
+export interface MenuDraft {
+  lines: string[]
+  comment: string
+  photos: string[]
 }
 
 export interface GuestPost {

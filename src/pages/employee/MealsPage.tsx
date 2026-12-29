@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router'
 import { useDemo } from '../../app/DemoContext'
 import { PhotoCarousel } from '../../components/PhotoCarousel'
 import { RequestTag, Segments } from '../../components/ui'
-import { addDays, dayOfMonth, longDate, shortDate, startOfWeek, weekDates, weekdayName } from '../../lib/date'
+import { WeekPicker } from '../../components/WeekPicker'
+import { addDays, longDate, shortDate } from '../../lib/date'
 import { DEADLINE_LABEL, MEAL_LABEL, MEALS, mealKey, requestPhase } from '../../lib/mealRules'
 import { absences, holidays } from '../../mocks/data'
 import type { MealType } from '../../types'
@@ -35,29 +36,13 @@ export function MealsPage() {
   const holiday = holidays.includes(date)
   const phase = requestPhase(date, meal, now)
   const mine = demo.myRequest(date, meal)
-  const monday = startOfWeek(date)
   const absence = absences.filter((a) => a.date === date)
 
   return (
     <div className="stack">
       <h1>식단·식사 신청</h1>
 
-      <div className={`card ${css.week}`}>
-        <div className="row between">
-          <button className="btn" type="button" onClick={() => go(addDays(date, -7))} aria-label="이전 주">‹</button>
-          <b>{shortDate(monday)} ~ {shortDate(addDays(monday, 6))}</b>
-          <button className="btn" type="button" onClick={() => go(addDays(date, 7))} aria-label="다음 주">›</button>
-        </div>
-        <div className={css.days}>
-          {weekDates(monday).map((d) => (
-            <button key={d} type="button" aria-pressed={d === date} onClick={() => go(d)}
-              aria-label={`${longDate(d)}${d === now.date ? ' 오늘' : ''}${holidays.includes(d) ? ' 휴무' : ''}`}>
-              <span>{weekdayName(d)}</span><b>{dayOfMonth(d)}</b>
-              <small>{holidays.includes(d) ? '휴무' : d === now.date ? '오늘' : '\u00a0'}</small>
-            </button>
-          ))}
-        </div>
-      </div>
+      <WeekPicker date={date} today={now.date} holidays={holidays} onChange={(d) => go(d)} />
 
       <div className="row between">
         <h2>{longDate(date)}</h2>
@@ -79,7 +64,7 @@ export function MealsPage() {
           </div>
           {menu ? (
             <>
-              <PhotoCarousel key={seenKey} count={date === now.date ? menu.photoCount : 0} label={MEAL_LABEL[meal]} />
+              <PhotoCarousel key={seenKey} photos={date >= now.date ? menu.photos : []} label={MEAL_LABEL[meal]} />
               <ul className={css.items}>{menu.items.map((item) => <li key={item}>{item}</li>)}</ul>
               {menu.comment && <div className={css.comment}><b className="small">요리사 코멘트</b><p>{menu.comment}</p></div>}
             </>

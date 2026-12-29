@@ -10,13 +10,9 @@ export interface ChefPage {
   sections: { title: string; items: string[] }[]
 }
 
-/** 요리사 화면 뼈대. 각 구역의 세부 화면은 2차에서 만든다. */
+/** 요리사 화면 뼈대. sections가 비어 있으면 실제 화면이 따로 있고, 나머지는 안내 화면을 보여준다. */
 export const CHEF_PAGES: ChefPage[] = [
-  { path: '/chef/menus', title: '식단 관리', short: '식단', icon: 'calendar', primary: true, sections: [
-    { title: '식단 달력', items: ['날짜별 상태: 공개, 작성 중, 휴무', '날짜를 골라 점심·저녁 식단 작성'] },
-    { title: '식단 작성', items: ['점심·저녁 따로 임시 저장, 알리기, 수정', '코멘트 작성', '사진 자리 최대 3장', '식단 링크 복사'] },
-    { title: '지난 식단', items: ['최초 공개 메뉴와 최종 메뉴 비교', '최종 메뉴만 수정'] },
-  ] },
+  { path: '/chef/menus', title: '식단 관리', short: '식단', icon: 'calendar', primary: true, sections: [] },
   { path: '/chef/attendance', title: '식수·참석 관리', short: '식수', icon: 'people', primary: true, sections: [
     { title: '신청 명단', items: ['점심·저녁별 참석, 불참, 미신청 이름 확인'] },
     { title: '실제 참석 결과', items: ['점심은 오후 3시, 저녁은 오후 9시부터 수정', '신청했지만 오지 않은 사람', '불참 신청했지만 온 사람 (예외 참석)', '미신청자의 실제 참석'] },

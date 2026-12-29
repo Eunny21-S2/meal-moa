@@ -1,0 +1,8 @@
+.week { display: grid; gap: 12px; padding: 12px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.days button { display: grid; justify-items: center; padding: 6px 0; border: 1px solid transparent; border-radius: 8px; background: none; line-height: 1.35; }
+.days button:hover { border-color: var(--line); }
+.days b { font-size: 1.125rem; }
+.days small, .days span { font-size: 0.8125rem; color: var(--ink-soft); }
+.days button[aria-pressed='true'] { background: var(--green); color: #fff; }
+.days button[aria-pressed='true'] :is(small, span) { color: #fff; }

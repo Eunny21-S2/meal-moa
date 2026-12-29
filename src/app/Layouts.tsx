@@ -37,7 +37,7 @@ const EMPLOYEE_NAV: { to: string; label: string; icon: IconName }[] = [
   { to: '/meals', label: '식단·신청', icon: 'meal' },
   { to: '/overtime', label: '시간 외', icon: 'clock' },
   { to: '/guestbook', label: '방명록', icon: 'note' },
-  { to: '/my', label: '마이', icon: 'user' },
+  { to: '/my', label: '마이페이지', icon: 'user' },
 ]
 
 export function EmployeeLayout() {

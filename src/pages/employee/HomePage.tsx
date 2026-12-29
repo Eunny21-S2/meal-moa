@@ -1,20 +1,25 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useDemo } from '../../app/DemoContext'
 import { ChefAvatar } from '../../components/Avatar'
-import { RequestTag } from '../../components/ui'
+import { RequestTag, Segments } from '../../components/ui'
 import { addDays, longDate, startOfMonth, startOfWeek } from '../../lib/date'
 import { MEAL_LABEL, MEALS } from '../../lib/mealRules'
 import { holidays, myRecords } from '../../mocks/data'
-import type { Menu } from '../../types'
+import type { MealType, Menu } from '../../types'
 import css from './HomePage.module.css'
 
 export function HomePage() {
   const { now, publicMenu, isNew, myRequest } = useDemo()
+  const [meal, setMeal] = useState<MealType>('lunch')
   const tomorrow = addDays(now.date, 1)
   const upcoming = [now.date, tomorrow]
     .filter((date) => !holidays.includes(date))
     .flatMap((date) => MEALS.map((meal) => publicMenu(date, meal)))
     .filter((m): m is Menu => m !== undefined)
+  const shown = upcoming.filter((m) => m.meal === meal)
+  /** 화면이 오늘 기준이므로 오늘 식단에는 날짜를 붙이지 않고, 내일 식단만 구분한다. */
+  const mealTitle = (m: Menu) => `${m.date === now.date ? '' : '내일 '}${MEAL_LABEL[m.meal]}`
   const comments = upcoming.filter((m) => m.comment)
   const countSince = (from: string) => myRecords.filter((r) => r.date >= from && r.date <= now.date).length
 
@@ -24,12 +29,17 @@ export function HomePage() {
 
       <section className="stack" aria-labelledby="menu-title">
         <h2 id="menu-title">메뉴 알림</h2>
-        {upcoming.length === 0 && <p className="card">아직 공개된 메뉴가 없습니다. 식사 신청은 할 수 있어요.</p>}
+        <Segments label="식사 선택" value={meal} onChange={setMeal}
+          options={MEALS.map((value) => ({
+            value,
+            label: <>{MEAL_LABEL[value]}{upcoming.some((m) => m.meal === value && isNew(m)) && <> <span className="tag new">NEW</span></>}</>,
+          }))} />
+        {shown.length === 0 && <p className="card">아직 공개된 {MEAL_LABEL[meal]} 메뉴가 없습니다. 식사 신청은 할 수 있어요.</p>}
         <div className={css.menus}>
-          {upcoming.map((m) => (
+          {shown.map((m) => (
             <Link key={m.date + m.meal} to={`/meals?date=${m.date}&meal=${m.meal}`} className={`card ${css.menu}`}>
               <span className="row">
-                <b>{m.date === now.date ? '오늘' : '내일'} {MEAL_LABEL[m.meal]}</b>
+                <b>{mealTitle(m)}</b>
                 {isNew(m) && <span className="tag new">NEW</span>}
                 {m.editedAt && <span className="tag edit">메뉴 수정</span>}
               </span>
@@ -46,7 +56,7 @@ export function HomePage() {
         {comments.map((m) => (
           <div key={m.date + m.meal} className={`card ${css.comment}`}>
             <ChefAvatar color="#b8371d" size={40} />
-            <div><p>{m.comment}</p><p className="small soft">{m.date === now.date ? '오늘' : '내일'} {MEAL_LABEL[m.meal]}</p></div>
+            <div><p>{m.comment}</p><p className="small soft">{mealTitle(m)}</p></div>
           </div>
         ))}
       </section>
@@ -59,11 +69,6 @@ export function HomePage() {
           <span className="small soft">요리사가 확정한 실제 참석 기준</span>
         </Link>
       </section>
-
-      <div className="row">
-        <Link className="btn" to="/guestbook">방명록 보기</Link>
-        <Link className="btn" to="/overtime">시간 외 식사 신청</Link>
-      </div>
     </div>
   )
 }

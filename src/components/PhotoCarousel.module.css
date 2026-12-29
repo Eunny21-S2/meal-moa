@@ -1,9 +1,6 @@
 .wrap { position: relative; }
 .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius); }
-.slide { flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 16 / 9; display: grid; place-content: center; text-align: center; background: #cfdcd4; color: #33463c; }
-.slide:nth-child(2) { background: #e6d9c0; }
-.slide:nth-child(3) { background: #d3dae6; }
-.slide span { font-size: 0.875rem; }
+.slide { flex: 0 0 100%; width: 100%; min-width: 0; scroll-snap-align: center; aspect-ratio: 16 / 9; object-fit: cover; background: #cfdcd4; }
 .prev, .next { position: absolute; top: calc(50% - 32px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; font-size: 1.5rem; line-height: 1; }
 .prev { left: 8px; } .next { right: 8px; }
 .prev:disabled, .next:disabled { opacity: 0.35; }

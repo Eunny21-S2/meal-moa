@@ -42,29 +42,33 @@ const DINNERS = [
   ['쌀밥', '맑은 뭇국', '오징어볶음', '숙주나물', '깍두기'],
 ]
 
+/** 실제 사진 대신 쓰는 예시 그림 */
+const samplePhotos = (label: string, count: number) => ['#cfdcd4', '#e6d9c0', '#d3dae6'].slice(0, count).map((color, i) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="${color}"/><text x="320" y="190" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#33463c">${label} 예시 사진 ${i + 1}</text></svg>`)}`)
+
 function buildMenus(): Menu[] {
   const menus: Menu[] = []
   for (let i = 1; i <= 27; i++) {
     const date = `2026-12-${String(i).padStart(2, '0')}`
     menus.push(
-      { date, meal: 'lunch', status: 'published', items: LUNCHES[i % 5], publishedAt: `${addDays(date, -1)} 17:20`, photoCount: 0 },
-      { date, meal: 'dinner', status: 'published', items: DINNERS[i % 4], publishedAt: `${date} 08:10`, photoCount: 0 },
+      { date, meal: 'lunch', status: 'published', items: LUNCHES[i % 5], publishedAt: `${addDays(date, -1)} 17:20`, photos: [] },
+      { date, meal: 'dinner', status: 'published', items: DINNERS[i % 4], publishedAt: `${date} 08:10`, photos: [] },
     )
   }
   menus.push(
     {
-      date: DEMO_TODAY, meal: 'lunch', status: 'published', photoCount: 3,
+      date: DEMO_TODAY, meal: 'lunch', status: 'published', photos: samplePhotos('점심', 3),
       items: ['흑미밥', '소고기뭇국', '닭갈비', '감자채볶음', '배추김치'],
       comment: '닭갈비는 덜 맵게 준비했어요. 매운 양념은 따로 두겠습니다.',
       publishedAt: '2026-12-27 17:20', editedAt: '2026-12-28 07:50',
     },
     {
-      date: DEMO_TODAY, meal: 'dinner', status: 'published', photoCount: 1,
+      date: DEMO_TODAY, meal: 'dinner', status: 'published', photos: samplePhotos('저녁', 1),
       items: ['쌀밥', '김치찌개', '달걀말이', '멸치볶음', '구운 김'],
       publishedAt: '2026-12-28 08:10',
     },
     // 임시 저장: 직원 화면에는 '메뉴 등록 전'으로만 보여야 한다.
-    { date: '2026-12-29', meal: 'lunch', status: 'draft', photoCount: 0, items: ['카레라이스', '유부된장국', '돈가스'] },
+    { date: '2026-12-29', meal: 'lunch', status: 'draft', photos: [], items: ['카레라이스', '유부된장국', '돈가스'] },
   )
   return menus
 }
