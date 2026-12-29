@@ -57,3 +57,13 @@ export interface ChefAbsence {
   time: string
   note: string
 }
+
+/** 장보기 재료. 요리사에게만 보인다. */
+export interface ShoppingItem {
+  id: number
+  /** 장 보는 날 */
+  date: string
+  name: string
+  amount: string
+  done: boolean
+}

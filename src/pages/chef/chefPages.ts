@@ -14,9 +14,7 @@ export interface ChefPage {
 export const CHEF_PAGES: ChefPage[] = [
   { path: '/chef/menus', title: '식단 관리', short: '식단', icon: 'calendar', primary: true, sections: [] },
   { path: '/chef/attendance', title: '식수·참석 관리', short: '식수', icon: 'people', primary: true, sections: [] },
-  { path: '/chef/shopping', title: '장보기 목록', short: '장보기', icon: 'cart', primary: true, sections: [
-    { title: '식재료 목록', items: ['추가, 수정, 삭제', '구매 완료 체크'] },
-  ] },
+  { path: '/chef/shopping', title: '장보기 목록', short: '장보기', icon: 'cart', primary: true, sections: [] },
   { path: '/chef/overtime', title: '시간 외·음식 공지', short: '시간 외', icon: 'clock', sections: [
     { title: '오늘 방문 예정자', items: ['이름과 예상 시간', '실제 식사 여부 확인'] },
     { title: '음식 공지', items: ['먹어도 되는 음식', '먹으면 안 되는 음식'] },

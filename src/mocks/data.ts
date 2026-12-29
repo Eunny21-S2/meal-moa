@@ -5,7 +5,7 @@
 import { addDays, oneYearBefore } from '../lib/date'
 import { MEALS, mealKey } from '../lib/mealRules'
 import type {
-  AttendanceRecord, ChefAbsence, Employee, GuestPost, MealRequest, Menu, OvertimeRequest,
+  AttendanceRecord, ChefAbsence, Employee, GuestPost, MealRequest, Menu, OvertimeRequest, ShoppingItem,
 } from '../types'
 
 export const DEMO_TODAY = '2026-12-28'
@@ -166,3 +166,13 @@ function buildPast() {
 export const past = buildPast()
 /** 시간 외 식사는 참석 횟수와 별도로 표시한다. */
 export const myOvertimeDates = ['2026-10-14', '2026-11-19', '2026-12-08', '2026-12-22']
+
+export const initialShopping: ShoppingItem[] = ([
+  ['2026-12-27', '소고기 양지', '2kg', true],
+  ['2026-12-27', '무', '3개', true],
+  ['2026-12-27', '참기름', '1병', false],
+  [DEMO_TODAY, '돈가스용 등심', '5kg', false],
+  [DEMO_TODAY, '카레 가루', '2봉', false],
+  [DEMO_TODAY, '양배추', '4통', false],
+  [DEMO_TODAY, '달걀', '3판', true],
+] as const).map(([date, name, amount, done], i) => ({ id: i + 1, date, name, amount, done }))

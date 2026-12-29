@@ -3,9 +3,9 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { canRecordResult, MEALS, mealKey, POST_DAILY_LIMIT, POST_MAX_LENGTH, requestPhase, textLength, type Now } from '../lib/mealRules'
 import {
   buildRequests, CURRENT_EMPLOYEE_ID, DEMO_TIMES, DEMO_TODAY, employees, holidays,
-  initialMenus, initialOvertime, initialPosts, initialRecords, past, type RequestMap, type ResultMap,
+  initialMenus, initialOvertime, initialPosts, initialRecords, initialShopping, past, type RequestMap, type ResultMap,
 } from '../mocks/data'
-import type { AttendanceRecord, GuestPost, MealRequest, MealType, Menu, MenuDraft, OvertimeRequest, Role } from '../types'
+import type { AttendanceRecord, GuestPost, MealRequest, MealType, Menu, MenuDraft, OvertimeRequest, Role, ShoppingItem } from '../types'
 
 function useDemoState() {
   const [role, setRole] = useState<Role | null>(null)
@@ -21,6 +21,7 @@ function useDemoState() {
   const [menuDrafts, setMenuDrafts] = useState<Record<string, MenuDraft>>({})
   const [posts, setPosts] = useState<GuestPost[]>(initialPosts)
   const [overtime, setOvertimeList] = useState<OvertimeRequest[]>(initialOvertime)
+  const [shopping, setShopping] = useState<ShoppingItem[]>(initialShopping)
   const [seenMenus, setSeenMenus] = useState<string[]>([])
   const [profileId, setProfileId] = useState(employees[0].profileId)
 
@@ -101,6 +102,14 @@ function useDemoState() {
     /** 요리사가 아직 확인하지 않은 오늘 참석 인원 변경 */
     attendanceChanges,
     markAttendanceSeen: () => setSeenRequests(requests),
+
+    shopping,
+    addShopping: (date: string, value: Pick<ShoppingItem, 'name' | 'amount'>) =>
+      setShopping((prev) => [...prev, { ...value, id: Date.now(), date, done: false }]),
+    updateShopping: (id: number, value: Partial<Omit<ShoppingItem, 'id'>>) =>
+      setShopping((prev) => prev.map((s) => (s.id === id ? { ...s, ...value } : s))),
+    removeShopping: (id: number) => setShopping((prev) => prev.filter((s) => s.id !== id)),
+    restoreShopping: (item: ShoppingItem) => setShopping((prev) => [...prev, item]),
 
     addPost: (text: string, color: string) => {
       if (!validText(text) || postsToday >= POST_DAILY_LIMIT) return
