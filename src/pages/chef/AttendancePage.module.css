@@ -1,5 +1,12 @@
 .groups { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; }
-.list { padding-top: 8px; }
+.groups .group { padding: 0 16px; }
+.group summary { display: flex; align-items: center; gap: 8px; min-height: 56px; cursor: pointer; list-style: none; }
+.group summary::-webkit-details-marker { display: none; }
+.group summary h2 { margin-right: auto; }
+.group summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0; border: solid var(--ink-soft); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.group[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.group > p { padding-bottom: 16px; }
+.list { padding-bottom: 8px; }
 .list li { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--ground); }
 .list label { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .list label :global(.tag) { margin-left: auto; }

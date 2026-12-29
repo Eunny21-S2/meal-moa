@@ -57,11 +57,12 @@ export function AttendancePage() {
                 {GROUPS.map((group) => {
                   const list = employees.filter((e) => map[e.id] === group.value)
                   return (
-                    <section key={group.label} className="card">
-                      <div className="row between">
+                    // 처음에는 참석 신청만 펼쳐 두고, 이후 펼침 상태는 브라우저가 관리한다.
+                    <details key={group.label} className={`card ${css.group}`} open={group.value === 'attend'}>
+                      <summary>
                         <h2>{group.label} {list.length}명</h2>
                         {recording && <span className="small soft">실제 {list.filter((e) => came.includes(e.id)).length}명</span>}
-                      </div>
+                      </summary>
                       {list.length === 0 && <p className="soft">없음</p>}
                       <ul className={css.list}>
                         {list.map((e) => {
@@ -81,7 +82,7 @@ export function AttendancePage() {
                           )
                         })}
                       </ul>
-                    </section>
+                    </details>
                   )
                 })}
               </div>
