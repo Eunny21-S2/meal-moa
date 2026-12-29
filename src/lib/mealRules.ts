@@ -7,6 +7,10 @@ export const MEAL_LABEL: Record<MealType, string> = { lunch: '점심', dinner: '
 export const DEADLINE: Record<MealType, string> = { lunch: '09:00', dinner: '16:00' }
 export const DEADLINE_LABEL: Record<MealType, string> = { lunch: '오전 9시', dinner: '오후 4시' }
 
+/** 실제 참석 결과를 기록할 수 있는 시각 */
+export const RESULT_FROM: Record<MealType, string> = { lunch: '15:00', dinner: '21:00' }
+export const RESULT_FROM_LABEL: Record<MealType, string> = { lunch: '오후 3시', dinner: '오후 9시' }
+
 export interface Now {
   date: string
   time: string
@@ -19,6 +23,9 @@ export function requestPhase(date: string, meal: MealType, now: Now): RequestPha
   if (date === now.date) return now.time < DEADLINE[meal] ? 'open' : 'closed'
   return date === addDays(now.date, 1) ? 'open' : 'notYet'
 }
+
+export const canRecordResult = (date: string, meal: MealType, now: Now) =>
+  date < now.date || (date === now.date && now.time >= RESULT_FROM[meal])
 
 export const mealKey = (date: string, meal: MealType) => `${date}:${meal}`
 

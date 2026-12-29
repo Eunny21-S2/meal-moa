@@ -1,16 +1,19 @@
 /** 프로토타입용 메모리 상태. 새로고침하면 초기화되며 서버로 전송하지 않는다. */
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { MEALS, mealKey, POST_DAILY_LIMIT, POST_MAX_LENGTH, requestPhase, textLength, type Now } from '../lib/mealRules'
+import { canRecordResult, MEALS, mealKey, POST_DAILY_LIMIT, POST_MAX_LENGTH, requestPhase, textLength, type Now } from '../lib/mealRules'
 import {
   buildRequests, CURRENT_EMPLOYEE_ID, DEMO_TIMES, DEMO_TODAY, employees, holidays,
-  initialMenus, initialOvertime, initialPosts, type RequestMap,
+  initialMenus, initialOvertime, initialPosts, initialRecords, past, type RequestMap, type ResultMap,
 } from '../mocks/data'
-import type { GuestPost, MealRequest, MealType, Menu, MenuDraft, OvertimeRequest, Role } from '../types'
+import type { AttendanceRecord, GuestPost, MealRequest, MealType, Menu, MenuDraft, OvertimeRequest, Role } from '../types'
 
 function useDemoState() {
   const [role, setRole] = useState<Role | null>(null)
   const [time, setTime] = useState(DEMO_TIMES[0].time)
-  const [requests, setRequests] = useState<RequestMap>(buildRequests)
+  const [requests, setRequests] = useState<RequestMap>(() => ({ ...past.requests, ...buildRequests() }))
+  /** 요리사가 확정한 실제 참석 결과와, 확정하기 전 입력 */
+  const [results, setResults] = useState<ResultMap>(past.results)
+  const [resultDrafts, setResultDrafts] = useState<ResultMap>({})
   /** 요리사가 알림을 마지막으로 확인했을 때의 신청 상태 */
   const [seenRequests, setSeenRequests] = useState<RequestMap>(requests)
   const [menus, setMenus] = useState<Menu[]>(initialMenus)
@@ -38,7 +41,17 @@ function useDemoState() {
     }
   }).filter((c) => c.before !== c.after)
 
+  /** 내 이용 기록. 요리사가 확정한 결과가 있는 식사는 그 결과를 따른다. */
+  const myRecords: AttendanceRecord[] = [
+    ...initialRecords.filter((r) => !(mealKey(r.date, r.meal) in results)),
+    ...Object.entries(results).filter(([, ids]) => ids.includes(me.id)).map(([key]) => {
+      const [date, meal] = key.split(':')
+      return { date, meal: meal as MealType }
+    }),
+  ].sort((a, b) => a.date.localeCompare(b.date) || MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal))
+
   return {
+    myRecords,
     role, setRole, time, setTime, now, me, setProfileId, requests, posts, overtime, postsToday,
     findEmployee: (id: string) => (id === me.id ? me : employees.find((e) => e.id === id)),
 
@@ -71,6 +84,18 @@ function useDemoState() {
       if (holidays.includes(date) || requestPhase(date, meal, now) !== 'open') return
       const key = mealKey(date, meal)
       setRequests((prev) => ({ ...prev, [key]: { ...prev[key], [CURRENT_EMPLOYEE_ID]: value } }))
+    },
+
+    results,
+    resultDrafts,
+    setResultDraft: (date: string, meal: MealType, ids: string[]) =>
+      setResultDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: ids })),
+    /** 신청 내용은 그대로 두고 실제 참석 결과만 저장한다. */
+    confirmResult: (date: string, meal: MealType, ids: string[]) => {
+      if (holidays.includes(date) || !canRecordResult(date, meal, now)) return
+      const key = mealKey(date, meal)
+      setResults((prev) => ({ ...prev, [key]: ids }))
+      setResultDrafts(({ [key]: _done, ...rest }) => rest)
     },
 
     /** 요리사가 아직 확인하지 않은 오늘 참석 인원 변경 */

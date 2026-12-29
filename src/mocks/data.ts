@@ -138,6 +138,31 @@ function buildMyRecords(): AttendanceRecord[] {
   }
   return list
 }
-export const myRecords = buildMyRecords()
+export const initialRecords = buildMyRecords()
+
+/** 식사별로 실제 온 직원 id. 사전 신청과 따로 보관한다. */
+export type ResultMap = Record<string, string[]>
+/** 이번 달 지난 날짜의 신청과 확정된 결과. 로그인한 직원은 이용 기록과 맞춘다. */
+function buildPast() {
+  const requests: RequestMap = {}
+  const results: ResultMap = {}
+  for (let d = 1, date = '2026-12-01'; date < DEMO_TODAY; date = addDays(date, 1), d++) {
+    MEALS.forEach((meal, m) => {
+      const key = mealKey(date, meal)
+      requests[key] = {}
+      results[key] = []
+      employees.forEach((e, i) => {
+        const n = (i * 7 + m * 3 + d * 11) % 25
+        const mine = e.id === CURRENT_EMPLOYEE_ID
+        const came = mine ? initialRecords.some((r) => r.date === date && r.meal === meal) : n < 14 || n === 16 || n === 22
+        if (mine ? came : n < 15) requests[key][e.id] = 'attend'
+        else if (mine || n < 20) requests[key][e.id] = 'absent'
+        if (came) results[key].push(e.id)
+      })
+    })
+  }
+  return { requests, results }
+}
+export const past = buildPast()
 /** 시간 외 식사는 참석 횟수와 별도로 표시한다. */
 export const myOvertimeDates = ['2026-10-14', '2026-11-19', '2026-12-08', '2026-12-22']

@@ -13,10 +13,7 @@ export interface ChefPage {
 /** 요리사 화면 뼈대. sections가 비어 있으면 실제 화면이 따로 있고, 나머지는 안내 화면을 보여준다. */
 export const CHEF_PAGES: ChefPage[] = [
   { path: '/chef/menus', title: '식단 관리', short: '식단', icon: 'calendar', primary: true, sections: [] },
-  { path: '/chef/attendance', title: '식수·참석 관리', short: '식수', icon: 'people', primary: true, sections: [
-    { title: '신청 명단', items: ['점심·저녁별 참석, 불참, 미신청 이름 확인'] },
-    { title: '실제 참석 결과', items: ['점심은 오후 3시, 저녁은 오후 9시부터 수정', '신청했지만 오지 않은 사람', '불참 신청했지만 온 사람 (예외 참석)', '미신청자의 실제 참석'] },
-  ] },
+  { path: '/chef/attendance', title: '식수·참석 관리', short: '식수', icon: 'people', primary: true, sections: [] },
   { path: '/chef/shopping', title: '장보기 목록', short: '장보기', icon: 'cart', primary: true, sections: [
     { title: '식재료 목록', items: ['추가, 수정, 삭제', '구매 완료 체크'] },
   ] },

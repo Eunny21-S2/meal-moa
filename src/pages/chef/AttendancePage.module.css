@@ -1,0 +1,14 @@
+.groups { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; }
+.list { padding-top: 8px; }
+.list li { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--ground); }
+.list label { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.list label :global(.tag) { margin-left: auto; }
+.list input { width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
+.save { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 4px 16px rgb(29 42 36 / 18%); }
+.save b { font-size: 1.25rem; }
+.save span { display: block; }
+
+@media (max-width: 760px) {
+  .save { bottom: calc(68px + env(safe-area-inset-bottom)); padding: 10px 16px; }
+}
+.save button { flex: none; white-space: nowrap; }

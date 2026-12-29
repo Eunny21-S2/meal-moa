@@ -6,12 +6,12 @@ import {
   addDays, addMonths, dayOfMonth, endOfMonth, longDate, monthWeeks, oneYearBefore, shortDate, startOfMonth, startOfWeek,
 } from '../../lib/date'
 import { MEAL_LABEL } from '../../lib/mealRules'
-import { myOvertimeDates, myRecords } from '../../mocks/data'
+import { myOvertimeDates } from '../../mocks/data'
 import type { AttendanceRecord } from '../../types'
 import css from './MyPage.module.css'
 
 export function MyPage() {
-  const { now, me, setProfileId } = useDemo()
+  const { now, me, myRecords, setProfileId } = useDemo()
   const [mode, setMode] = useState<'week' | 'month'>('week')
   const [week, setWeek] = useState(startOfWeek(now.date))
   const [month, setMonth] = useState(startOfMonth(now.date))

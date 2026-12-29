@@ -5,12 +5,12 @@ import { ChefAvatar } from '../../components/Avatar'
 import { RequestTag, Segments } from '../../components/ui'
 import { addDays, longDate, startOfMonth, startOfWeek } from '../../lib/date'
 import { MEAL_LABEL, MEALS } from '../../lib/mealRules'
-import { holidays, myRecords } from '../../mocks/data'
+import { holidays } from '../../mocks/data'
 import type { MealType, Menu } from '../../types'
 import css from './HomePage.module.css'
 
 export function HomePage() {
-  const { now, publicMenu, isNew, myRequest } = useDemo()
+  const { now, myRecords, publicMenu, isNew, myRequest } = useDemo()
   const [meal, setMeal] = useState<MealType>('lunch')
   const tomorrow = addDays(now.date, 1)
   const upcoming = [now.date, tomorrow]
