@@ -68,7 +68,7 @@ function buildMenus(): Menu[] {
   )
   return menus
 }
-export const menus = buildMenus()
+export const initialMenus = buildMenus()
 
 export type RequestMap = Record<string, Record<string, MealRequest>>
 export function buildRequests(): RequestMap {

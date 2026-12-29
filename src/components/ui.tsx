@@ -11,6 +11,7 @@ const ICONS = {
   cart: 'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   more: 'M5 7h14M5 12h14M5 17h14',
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   sheet: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7',
 }
 export type IconName = keyof typeof ICONS

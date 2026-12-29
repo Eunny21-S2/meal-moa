@@ -5,6 +5,7 @@ import { Icon, type IconName } from '../components/ui'
 import { longDate } from '../lib/date'
 import { DEMO_TIMES } from '../mocks/data'
 import { CHEF_PAGES } from '../pages/chef/chefPages'
+import { AttendanceBell } from './AttendanceBell'
 import { useDemo } from './DemoContext'
 import css from './Layouts.module.css'
 
@@ -68,7 +69,7 @@ export function ChefLayout() {
       <DemoBar />
       <div className={css.chefShell}>
         <header className={css.chefSide}>
-          <div className={css.chefBrand}><ChefAvatar color="#1d5c46" size={34} /><strong>요리사 관리</strong></div>
+          <div className={css.chefBrand}><ChefAvatar color="#1d5c46" size={34} /><strong>요리사 관리</strong><AttendanceBell /></div>
           <nav className={css.chefNav} aria-label="관리 메뉴">
             <NavLink to="/chef" end className={css.primary}><Icon name="home" />대시보드</NavLink>
             {CHEF_PAGES.map((p) => (

@@ -1,9 +1,9 @@
 /** 프로토타입용 메모리 상태. 새로고침하면 초기화되며 서버로 전송하지 않는다. */
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { mealKey, POST_DAILY_LIMIT, POST_MAX_LENGTH, requestPhase, textLength, type Now } from '../lib/mealRules'
+import { MEALS, mealKey, POST_DAILY_LIMIT, POST_MAX_LENGTH, requestPhase, textLength, type Now } from '../lib/mealRules'
 import {
   buildRequests, CURRENT_EMPLOYEE_ID, DEMO_TIMES, DEMO_TODAY, employees, holidays,
-  initialOvertime, initialPosts, menus, type RequestMap,
+  initialMenus, initialOvertime, initialPosts, type RequestMap,
 } from '../mocks/data'
 import type { GuestPost, MealRequest, MealType, Menu, OvertimeRequest, Role } from '../types'
 
@@ -11,6 +11,11 @@ function useDemoState() {
   const [role, setRole] = useState<Role | null>(null)
   const [time, setTime] = useState(DEMO_TIMES[0].time)
   const [requests, setRequests] = useState<RequestMap>(buildRequests)
+  /** 요리사가 알림을 마지막으로 확인했을 때의 신청 상태 */
+  const [seenRequests, setSeenRequests] = useState<RequestMap>(requests)
+  const [menus, setMenus] = useState<Menu[]>(initialMenus)
+  /** 요리사가 입력 중인 식단. 확정하기 전에는 직원에게 보이지 않는다. */
+  const [menuDrafts, setMenuDrafts] = useState<Record<string, string[]>>({})
   const [posts, setPosts] = useState<GuestPost[]>(initialPosts)
   const [overtime, setOvertimeList] = useState<OvertimeRequest[]>(initialOvertime)
   const [seenMenus, setSeenMenus] = useState<string[]>([])
@@ -21,6 +26,18 @@ function useDemoState() {
   const postsToday = posts.filter((p) => p.authorId === me.id && p.createdOn === now.date).length
   const validText = (text: string) => text.trim() !== '' && textLength(text.trim()) <= POST_MAX_LENGTH
 
+  const attendees = (map: RequestMap, meal: MealType) =>
+    employees.filter((e) => map[mealKey(now.date, meal)]?.[e.id] === 'attend').map((e) => e.name)
+  const attendanceChanges = MEALS.map((meal) => {
+    const before = attendees(seenRequests, meal)
+    const after = attendees(requests, meal)
+    return {
+      meal, before: before.length, after: after.length,
+      joined: after.filter((name) => !before.includes(name)),
+      left: before.filter((name) => !after.includes(name)),
+    }
+  }).filter((c) => c.before !== c.after)
+
   return {
     role, setRole, time, setTime, now, me, setProfileId, requests, posts, overtime, postsToday,
     findEmployee: (id: string) => (id === me.id ? me : employees.find((e) => e.id === id)),
@@ -29,6 +46,21 @@ function useDemoState() {
     publicMenu: (date: string, meal: MealType): Menu | undefined => {
       const menu = menus.find((m) => m.date === date && m.meal === meal)
       return menu?.status === 'published' ? menu : undefined
+    },
+    menus,
+    menuDrafts,
+    setMenuDraft: (date: string, meal: MealType, lines: string[]) =>
+      setMenuDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: lines })),
+    /** 식단을 확정해 직원에게 공개한다. 이미 공개한 식단이면 수정 시각을 남긴다. */
+    confirmMenu: (date: string, meal: MealType, items: string[]) => {
+      if (items.length === 0) return
+      const at = `${now.date} ${now.time}`
+      const old = menus.find((m) => m.date === date && m.meal === meal)
+      const next: Menu = old?.status === 'published'
+        ? { ...old, items, editedAt: at }
+        : { photoCount: 0, ...old, date, meal, items, status: 'published', publishedAt: at }
+      setMenus((prev) => [...prev.filter((m) => m !== old), next])
+      setMenuDrafts(({ [mealKey(date, meal)]: _done, ...rest }) => rest)
     },
     isNew: (menu: Menu) => menu.date >= now.date && !seenMenus.includes(mealKey(menu.date, menu.meal)),
     markSeen: (key: string) => setSeenMenus((prev) => (prev.includes(key) ? prev : [...prev, key])),
@@ -40,6 +72,10 @@ function useDemoState() {
       const key = mealKey(date, meal)
       setRequests((prev) => ({ ...prev, [key]: { ...prev[key], [CURRENT_EMPLOYEE_ID]: value } }))
     },
+
+    /** 요리사가 아직 확인하지 않은 오늘 참석 인원 변경 */
+    attendanceChanges,
+    markAttendanceSeen: () => setSeenRequests(requests),
 
     addPost: (text: string, color: string) => {
       if (!validText(text) || postsToday >= POST_DAILY_LIMIT) return

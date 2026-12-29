@@ -1,13 +1,17 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useDemo } from '../../app/DemoContext'
 import { longDate, shortDate, startOfWeek, weekDates, weekdayName } from '../../lib/date'
 import { DEADLINE_LABEL, MEAL_LABEL, MEALS, mealKey, requestPhase } from '../../lib/mealRules'
-import { employees, holidays, menus } from '../../mocks/data'
+import { employees, holidays } from '../../mocks/data'
 import type { MealType } from '../../types'
+import { AttendeesDialog } from './AttendeesDialog'
 import css from './Chef.module.css'
+import { MenuDialog } from './MenuDialog'
 
 export function ChefDashboard() {
-  const { now, requests, overtime, findEmployee } = useDemo()
+  const { now, menus, requests, overtime, findEmployee } = useDemo()
+  const [popup, setPopup] = useState<{ type: 'people' | 'menu'; meal: MealType } | null>(null)
   const statusOf = (date: string, meal: MealType) => {
     const menu = menus.find((m) => m.date === date && m.meal === meal)
     if (!menu) return <span className="tag">미작성</span>
@@ -17,33 +21,30 @@ export function ChefDashboard() {
   return (
     <div className="stack">
       <h1>오늘 현황 <span className="soft">{longDate(now.date)}</span></h1>
-      <div className={css.cards}>
+      <div className={css.meals}>
         {MEALS.map((meal) => {
           const map = requests[mealKey(now.date, meal)] ?? {}
-          const names = (value?: string) => employees.filter((e) => map[e.id] === value).map((e) => e.name)
+          const count = employees.filter((e) => map[e.id] === 'attend').length
           const open = requestPhase(now.date, meal, now) === 'open'
           return (
-            <section key={meal} className="card stack">
-              <div className="row between">
-                <h2>{MEAL_LABEL[meal]} 신청</h2>
-                <span className={`tag ${open ? 'ok' : 'no'}`}>{open ? `${DEADLINE_LABEL[meal]} 마감 예정` : '신청 마감'}</span>
-              </div>
-              <div className={css.groups}>
-                {([['참석', 'attend'], ['불참', 'absent'], ['미신청', undefined]] as const).map(([label, value]) => {
-                  const list = names(value)
-                  return (
-                    <details key={label} name={meal}>
-                      <summary>{label}<b>{list.length}명</b></summary>
-                      <p>{list.join(', ') || '없음'}</p>
-                    </details>
-                  )
-                })}
-              </div>
-              <p className="small soft">인원수를 누르면 이름을 볼 수 있습니다.</p>
-            </section>
+            <div key={meal} className={css.meal}>
+              <section className="card">
+                <div className="row between">
+                  <h2>{MEAL_LABEL[meal]} 참석</h2>
+                  <span className={`tag ${open ? 'ok' : 'no'}`}>{open ? `${DEADLINE_LABEL[meal]} 마감 예정` : '신청 마감'}</span>
+                </div>
+                <p className={css.count}><b>{count}</b>명</p>
+                <button type="button" className={css.detail} aria-label={`${MEAL_LABEL[meal]} 명단 자세히 보기`}
+                  onClick={() => setPopup({ type: 'people', meal })}>&gt; 자세히 보기</button>
+              </section>
+              <button type="button" className="btn primary" aria-label={`${MEAL_LABEL[meal]} 식단 입력`}
+                onClick={() => setPopup({ type: 'menu', meal })}>식단 입력</button>
+            </div>
           )
         })}
       </div>
+      {popup?.type === 'people' && <AttendeesDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
+      {popup?.type === 'menu' && <MenuDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
 
       <section className="card stack">
         <div className="row between"><h2>이번 주 식단</h2><Link to="/chef/menus">식단 관리</Link></div>
