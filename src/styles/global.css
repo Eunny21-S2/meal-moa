@@ -1,19 +1,35 @@
 :root {
-  --ink: #1d2a24;
-  --ink-soft: #586660;
+  /* Garden Kitchen 시안 (docs/cafeteria_app_color_concepts.md) */
+  --ground: #f8f7f1;
+  --green: #6b8f5b;
+  --green-soft: #dce5d2;
+  --sage: #a7b89a;
+  --accent: #f4a261;
+  --board: #2f4a3b;
+  --board-frame: #c49a6c;
+  --chalk: #f7f7f0;
+  /* 시안에 없어 대비를 맞춰 정한 색 */
+  --green-strong: #587b49; /* 흰 글씨를 올리는 버튼 */
+  --green-text: #45663a;
+  --on-accent: #3a2412;
+  --ink: #28352b;
+  --ink-soft: #53634f;
   --surface: #ffffff;
-  --ground: #eef2ef;
-  --line: #d5ddd8;
-  --green: #1d5c46;
-  --green-soft: #dfede6;
-  --red: #b8371d;
-  --red-soft: #fbe6e0;
-  --amber: #7a5200;
-  --amber-soft: #fdf0cf;
-  --radius: 12px;
+  --line: #dce5d2;
+  --field-line: #768a6b;
+  --red: #b83c26;
+  --red-soft: #fde3da;
+  --amber: #8f4a12;
+  --amber-soft: #fdebd8;
+  --radius: 22px;
+  --radius-small: 14px;
+  /* 글꼴은 용도별로 나눈다. */
+  --font-base: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; /* 공적인 안내·버튼·명단 */
+  --font-title: Jua, var(--font-base); /* 앱 이름, 화면 제목 */
+  --font-hand: Gaegu, var(--font-base); /* 칠판 메뉴, 요리사 코멘트, 방명록 */
   color: var(--ink);
   background: var(--ground);
-  font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  font-family: var(--font-base);
   line-height: 1.55;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -27,8 +43,23 @@ h3 { font-size: 1rem; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-a { color: var(--green); }
-:focus-visible { outline: 3px solid #5a9fd8; outline-offset: 2px; }
+a { color: var(--green-text); }
+:focus-visible { outline: 3px solid var(--focus, var(--green)); outline-offset: 2px; }
+
+/* 아래 글꼴은 굵기를 하나만 불러오므로 브라우저가 만드는 가짜 굵게를 막는다. */
+h1, header strong { font-family: var(--font-title); font-synthesis: none; }
+/* 개구 300은 조금 얇고 400은 답답해서, 300에 얇은 테두리를 더해 중간 굵기로 쓴다. */
+.chalk { font-family: var(--font-hand); font-weight: 300; font-synthesis: none; font-size: 1.625rem; line-height: 1.35; -webkit-text-stroke: 0.3px currentColor; }
+.chalk.title { font-size: 1.75rem; }
+/* 코멘트 앞뒤에 옅게 깔리는 쌍따옴표 그림 */
+.quote { position: relative; isolation: isolate; padding: 8px 20px 10px 14px; }
+.quote::before, .quote::after {
+  content: ''; position: absolute; z-index: -1; width: 44px; height: 34px; background: currentColor; opacity: 0.09;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M18 2C8 5 1 13 1 23a9.500 9.500 0 1 0 9-9.500C11 10 14 7 19 5zM42 2C32 5 25 13 25 23a9.500 9.500 0 1 0 9-9.500C35 10 38 7 43 5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.quote::before { top: 0; left: 0; }
+.quote::after { right: 0; bottom: 0; rotate: 180deg; }
+.note { font-family: var(--font-hand); font-weight: 300; font-synthesis: none; font-size: 1.25rem; line-height: 1.35; }
 
 .stack { display: grid; gap: 16px; align-content: start; }
 .stack > * { min-width: 0; }
@@ -38,27 +69,35 @@ a { color: var(--green); }
 .small { font-size: 0.875rem; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 
+/* 직원용 메뉴를 적는 칠판 */
+.board { --focus: var(--chalk); background: var(--board); border: 8px solid var(--board-frame); color: var(--chalk); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 25%), 0 2px 6px rgb(43 48 40 / 18%); }
+.board .soft { color: var(--green-soft); }
+.board a { color: var(--chalk); }
+
+/* 중요한 숫자: 오렌지는 글자로 쓰면 흐려서 형광펜처럼 밑에 칠한다. */
+.mark { width: fit-content; padding: 0 4px; background: linear-gradient(transparent 62%, var(--accent) 62%, var(--accent) 92%, transparent 92%); }
+
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface); color: var(--ink);
   font-weight: 600; text-decoration: none;
 }
 .btn:hover:not(:disabled) { border-color: var(--green); }
 .btn:disabled { background: var(--ground); color: var(--ink-soft); }
-.btn.primary:not(:disabled) { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.primary:not(:disabled) { background: var(--green-strong); border-color: var(--green-strong); color: #fff; }
 
-.tag { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 0.8125rem; font-weight: 700; background: var(--ground); color: var(--ink-soft); white-space: nowrap; }
-.tag.new { background: var(--red); color: #fff; }
+.tag { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 0.875rem; font-weight: 700; background: var(--ground); color: var(--ink-soft); white-space: nowrap; }
+.tag.new { background: var(--accent); color: var(--on-accent); }
 .tag.edit { background: var(--amber-soft); color: var(--amber); }
-.tag.ok { background: var(--green-soft); color: var(--green); }
+.tag.ok { background: var(--green-soft); color: var(--green-text); }
 .tag.no { background: var(--red-soft); color: var(--red); }
 
 .bullets { padding: 8px 0 0 20px; list-style: disc; }
-.notice { padding: 12px 16px; border-radius: 8px; background: var(--amber-soft); color: var(--amber); }
+.notice { padding: 12px 16px; border-radius: var(--radius-small); background: var(--amber-soft); color: var(--amber); }
 .field { display: grid; gap: 4px; font-weight: 600; }
-.field input { min-height: 46px; padding: 8px 12px; border: 1px solid #93a099; border-radius: 8px; background: #fff; width: 100%; font-weight: 400; }
+.field input { min-height: 46px; padding: 8px 12px; border: 1px solid var(--field-line); border-radius: var(--radius-small); background: #fff; width: 100%; font-weight: 400; }
 
-.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: #dde5e0; }
-.segments button { min-height: 44px; border: 0; border-radius: 7px; background: none; font-weight: 600; color: var(--ink-soft); }
-.segments button[aria-selected='true'] { background: var(--surface); color: var(--green); }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 18px; background: var(--green-soft); }
+.segments button { min-height: 44px; border: 0; border-radius: var(--radius-small); background: none; font-weight: 600; color: var(--ink-soft); }
+.segments button[aria-selected='true'] { background: var(--surface); color: var(--green-text); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

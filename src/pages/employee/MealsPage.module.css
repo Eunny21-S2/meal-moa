@@ -1,6 +1,5 @@
 .columns { display: grid; gap: 16px; align-items: start; }
-.items { display: grid; gap: 4px; font-size: 1.125rem; }
-.items li:first-child { font-weight: 700; }
-.items li { padding: 6px 0; border-bottom: 1px solid var(--ground); }
-.comment { padding: 12px; border-radius: 8px; background: var(--ground); }
+.items { display: grid; gap: 4px; }
+.items li { padding: 6px 0; border-bottom: 1px dashed rgb(247 247 240 / 30%); }
+.comment { padding: 12px; border-radius: var(--radius-small); background: rgb(247 247 240 / 10%); }
 @media (min-width: 761px) { .columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }

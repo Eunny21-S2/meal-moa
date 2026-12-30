@@ -1,9 +1,9 @@
 .wrap { position: relative; }
 .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius); }
-.slide { flex: 0 0 100%; width: 100%; min-width: 0; scroll-snap-align: center; aspect-ratio: 16 / 9; object-fit: cover; background: #cfdcd4; }
-.prev, .next { position: absolute; top: calc(50% - 32px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; font-size: 1.5rem; line-height: 1; }
+.slide { flex: 0 0 100%; width: 100%; min-width: 0; scroll-snap-align: center; aspect-ratio: 16 / 9; object-fit: cover; background: var(--green-soft); }
+.prev, .next { position: absolute; top: calc(50% - 32px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 1.5rem; line-height: 1; }
 .prev { left: 8px; } .next { right: 8px; }
 .prev:disabled, .next:disabled { opacity: 0.35; }
 .dots { display: flex; justify-content: center; gap: 8px; padding-top: 12px; }
-.dots span { width: 8px; height: 8px; border-radius: 50%; background: #a9b6ae; }
-.dots .on { background: var(--green); }
+.dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.dots .on { background: var(--chalk); }

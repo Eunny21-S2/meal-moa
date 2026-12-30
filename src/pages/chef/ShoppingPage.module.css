@@ -1,12 +1,12 @@
 .form { display: grid; flex: 1; gap: 8px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
-.form input { min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid #93a099; border-radius: 8px; background: #fff; }
+.form input { min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--field-line); border-radius: var(--radius-small); background: #fff; }
 .buttons { display: flex; gap: 8px; }
 .list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--ground); }
 .list li > button { flex: none; padding: 8px 12px; }
 .list label { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 44px; cursor: pointer; }
 .list input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
 .done b { color: var(--ink-soft); text-decoration: line-through; }
-.undo { padding: 8px 12px; border-radius: 8px; background: var(--ground); }
+.undo { padding: 8px 12px; border-radius: var(--radius-small); background: var(--ground); }
 
 @media (max-width: 480px) {
   .list .form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }

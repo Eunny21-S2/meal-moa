@@ -30,7 +30,7 @@ export function ChefDashboard() {
                   <h2>{MEAL_LABEL[meal]} 참석</h2>
                   <span className={`tag ${open ? 'ok' : 'no'}`}>{open ? `${DEADLINE_LABEL[meal]} 마감 예정` : '신청 마감'}</span>
                 </div>
-                <p className={css.count}><b>{count}</b>명</p>
+                <p className={css.count}><b className="mark">{count}</b>명</p>
                 <button type="button" className={css.detail} aria-label={`${MEAL_LABEL[meal]} 명단 자세히 보기`}
                   onClick={() => setPopup({ type: 'people', meal })}>&gt; 자세히 보기</button>
               </section>

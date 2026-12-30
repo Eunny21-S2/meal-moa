@@ -1,9 +1,9 @@
 .wrap { display: flex; align-items: center; gap: 8px; }
 .box {
   width: 88px; height: 144px; padding: 48px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none;
-  border: 1px solid var(--line); border-radius: 10px;
+  border: 1px solid var(--line); border-radius: var(--radius-small);
   background: linear-gradient(var(--green-soft), var(--green-soft)) center / 100% 48px no-repeat;
 }
-.item { height: 48px; display: grid; place-items: center; scroll-snap-align: center; font-size: 1.25rem; color: #6c7a72; cursor: pointer; user-select: none; font-variant-numeric: tabular-nums; }
-.on { color: var(--green); font-weight: 800; font-size: 1.5rem; }
+.item { height: 48px; display: grid; place-items: center; scroll-snap-align: center; font-size: 1.25rem; color: var(--ink-soft); cursor: pointer; user-select: none; font-variant-numeric: tabular-nums; }
+.on { color: var(--green-text); font-weight: 800; font-size: 1.5rem; }
 .unit { font-weight: 700; }

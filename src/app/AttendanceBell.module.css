@@ -1,8 +1,8 @@
 .root { position: relative; margin-left: auto; }
-.bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--ink-soft); }
+.bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-small); background: none; color: var(--ink-soft); }
 .bell:hover, .bell[aria-expanded='true'] { background: var(--ground); }
-.badge { position: absolute; top: 3px; right: 3px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 18px; text-align: center; }
-.panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; display: grid; gap: 8px; width: 280px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 8px 24px rgb(29 42 36 / 18%); }
+.badge { position: absolute; top: 3px; right: 3px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 0.75rem; font-weight: 700; line-height: 18px; text-align: center; }
+.panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; display: grid; gap: 8px; width: 280px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 8px 24px rgb(43 48 40 / 18%); }
 .item { padding-top: 8px; border-top: 1px solid var(--line); }
 
 @media (max-width: 760px) {

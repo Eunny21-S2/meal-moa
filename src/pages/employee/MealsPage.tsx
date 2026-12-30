@@ -56,17 +56,17 @@ export function MealsPage() {
         options={MEALS.map((m) => ({ value: m, label: MEAL_LABEL[m] }))} />
 
       <div className={css.columns}>
-        <section className="card stack" aria-labelledby="menu-heading">
+        <section className="card board stack" aria-labelledby="menu-heading">
           <div className="row">
-            <h2 id="menu-heading">{MEAL_LABEL[meal]} 메뉴</h2>
+            <h2 id="menu-heading" className="chalk title">{MEAL_LABEL[meal]} 메뉴</h2>
             {menu && demo.isNew(menu) && <span className="tag new">NEW</span>}
             {menu?.editedAt && <span className="tag edit">메뉴 수정 {shortDate(menu.editedAt.slice(0, 10))} {menu.editedAt.slice(11)}</span>}
           </div>
           {menu ? (
             <>
               <PhotoCarousel key={seenKey} photos={date >= now.date ? menu.photos : []} label={MEAL_LABEL[meal]} />
-              <ul className={css.items}>{menu.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              {menu.comment && <div className={css.comment}><b className="small">요리사 코멘트</b><p>{menu.comment}</p></div>}
+              <ul className={`chalk ${css.items}`}>{menu.items.map((item) => <li key={item}>{item}</li>)}</ul>
+              {menu.comment && <div className={css.comment}><b className="small">요리사 코멘트</b><p className="note quote">{menu.comment}</p></div>}
             </>
           ) : (
             <p className="soft">

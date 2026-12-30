@@ -1,9 +1,14 @@
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.choice button { min-height: 60px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 1.125rem; font-weight: 700; }
-.choice .attend[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+.choice button { min-height: 60px; border: 2px solid var(--line); border-radius: var(--radius-small); background: var(--surface); color: var(--ink); font-size: 1.125rem; font-weight: 700; }
+.choice .attend[aria-pressed='true'] { background: var(--green-strong); border-color: var(--green-strong); color: #fff; }
 .choice .absent[aria-pressed='true'] { background: var(--red); border-color: var(--red); color: #fff; }
+.choice button[aria-pressed='true']::before { content: '✓ '; }
+/* 어두운 칠판 위에서는 선택한 쪽을 밝게 채워 도드라지게 한다. */
+:global(.board) .choice button { background: transparent; border-color: var(--sage); color: var(--chalk); }
+:global(.board) .choice .attend[aria-pressed='true'] { background: var(--green-soft); border-color: var(--green-soft); color: var(--board); }
+:global(.board) .choice .absent[aria-pressed='true'] { background: var(--red-soft); border-color: var(--red-soft); color: var(--red); }
 .choice button:disabled { opacity: 0.55; }
 .small { display: flex; gap: 6px; }
-.small button { position: relative; min-height: 32px; padding: 2px 12px; border-width: 1px; border-radius: 6px; font-size: 0.875rem; font-weight: 600; }
+.small button { position: relative; min-height: 32px; padding: 2px 12px; border-width: 1px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; }
 /* 보이는 크기는 작게 두고 누르는 범위만 위아래로 넓힌다. */
 .small button::after { content: ''; position: absolute; inset: -7px 0; }
