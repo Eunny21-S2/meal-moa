@@ -31,10 +31,13 @@ export function MenuDialog({ date, meal, onClose }: { date: string; meal: MealTy
   const confirmed = published && items.join('\n') === menu.items.join('\n')
     && comment === (menu.comment ?? '') && photos.join('\n') === menu.photos.join('\n')
 
+  // 팝업을 연 뒤 확정해도 제목이 바뀌지 않게, 열 때의 상태로 정한다.
+  const [title] = useState(past ? '최종 메뉴 수정' : published ? '식단 수정' : '식단 입력')
+
   const update = (next: Partial<MenuDraft>) => { setShared(null); setMenuDraft(date, meal, { ...draft, ...next }) }
 
   return (
-    <Dialog title={`${MEAL_LABEL[meal]} ${past ? '최종 메뉴 수정' : '식단 입력'}`} onClose={onClose}>
+    <Dialog title={`${MEAL_LABEL[meal]} ${title}`} onClose={onClose}>
       <p className="small soft">{longDate(date)} · 한 칸에 메뉴 하나씩 입력하세요.</p>
       <LineInputs label="메뉴" lines={lines} onChange={(next) => update({ lines: next })} />
 
@@ -51,7 +54,7 @@ export function MenuDialog({ date, meal, onClose }: { date: string; meal: MealTy
         {!past && <button type="button" className="btn" disabled={!confirmed}
           onClick={async () => { if (menu) setShared(await shareMenu(menu)) }}>공유</button>}
       </div>
-      <p className="small soft" role="status">
+      <p className={`small soft ${css.result}`} role="status">
         {(shared && SHARE_MESSAGE[shared])
           || (past ? '최초 공개 메뉴는 그대로 보관하고 최종 메뉴만 바꿉니다.'
             : confirmed ? '식단이 완료되어 직원 화면에 공개되었습니다.'

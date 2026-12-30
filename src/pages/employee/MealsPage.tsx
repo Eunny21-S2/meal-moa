@@ -44,7 +44,7 @@ export function MealsPage() {
 
       <WeekPicker date={date} today={now.date} holidays={holidays} onChange={(d) => go(d)} />
 
-      <div className={`row between ${css.date}`}>
+      <div className="row between date-row">
         <h2>{longDate(date)}</h2>
         {date !== now.date && <button className="btn" type="button" onClick={() => go(now.date)}>오늘로</button>}
       </div>

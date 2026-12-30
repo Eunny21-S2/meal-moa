@@ -24,6 +24,8 @@
 .chefNav a:global(.active) { background: var(--green-soft); color: var(--green-text); }
 .chefNav .moreLink, .short { display: none; }
 .chefMain { padding: 24px; max-width: 1120px; width: 100%; }
+/* 화면 제목이 위쪽 머리글보다 아래 내용에 가까워 보이도록 제목 줄만 4px 내린다. */
+.chefMain > :global(.stack) > :first-child { margin: 4px 0 -4px; }
 
 @media (max-width: 760px) {
   .demo { padding: 6px 12px; gap: 8px; }
@@ -44,6 +46,6 @@
   .short { display: inline; }
   .employeeMain, .chefMain { padding: 16px 16px 92px; }
   .chefShell { display: block; }
-  .chefSide { border: 0; border-bottom: 1px solid var(--line); padding: 8px 16px; }
+  .chefSide { border: 0; border-bottom: 1px solid var(--line); padding: 4px 16px; }
   .chefBrand { padding: 0; }
 }

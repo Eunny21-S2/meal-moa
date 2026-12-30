@@ -23,7 +23,7 @@ export function MenusPage() {
       <h1>식단 관리</h1>
       <WeekPicker date={date} today={now.date} holidays={holidays} onChange={setDate} />
 
-      <div className="row between">
+      <div className="row between date-row">
         <h2>{longDate(date)} {dayName && <span className="soft">{dayName}</span>}</h2>
         {date !== tomorrow && <button type="button" className="btn" onClick={() => setDate(tomorrow)}>내일로</button>}
       </div>
@@ -32,6 +32,7 @@ export function MenusPage() {
         <div className={css.meals}>
           {MEALS.map((meal) => {
             const menu = menus.find((m) => m.date === date && m.meal === meal)
+            const action = past ? '최종 메뉴 수정' : menu?.status === 'published' ? '식단 수정' : '식단 입력'
             return (
               <div key={meal} className={css.meal}>
                 <section className="card stack">
@@ -44,8 +45,8 @@ export function MenusPage() {
                 </section>
                 {(!past || menu) && (
                   <button type="button" className={past ? 'btn' : 'btn primary'} onClick={() => setEditing(meal)}
-                    aria-label={`${MEAL_LABEL[meal]} ${past ? '최종 메뉴 수정' : '식단 입력'}`}>
-                    {past ? '최종 메뉴 수정' : '식단 입력'}
+                    aria-label={`${MEAL_LABEL[meal]} ${action}`}>
+                    {action}
                   </button>
                 )}
               </div>

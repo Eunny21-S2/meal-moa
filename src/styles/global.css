@@ -66,8 +66,14 @@ h1, header strong { font-family: var(--font-title); font-synthesis: none; }
 .stack > * { min-width: 0; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .between { justify-content: space-between; }
+/* 달력 아래에 고른 날짜를 보여주는 줄. 달력과는 멀게(28px), 아래 내용과는 가깝게(12px) 둔다. */
+.date-row { margin: 12px 0 -4px; }
+/* 카드 모서리가 둥글어서 같은 줄에 맞추면 카드 밖의 글자가 튀어나와 보인다. 눈에 맞게 6px 들인다. */
+main h1, main section:not(.card) > h2, .date-row > h2, .edge { padding-inline: 6px; }
 .soft { color: var(--ink-soft); }
 .small { font-size: 0.875rem; }
+/* 화면에는 보이지 않고 화면 읽기 프로그램에만 전달하는 글자 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 
 /* 직원용 메뉴를 적는 칠판 */

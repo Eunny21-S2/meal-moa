@@ -1,3 +1,4 @@
+.hint { margin: -4px 0; }
 .groups { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; }
 .groups .group { padding: 0 16px; }
 .group summary { display: flex; align-items: center; gap: 8px; min-height: 56px; cursor: pointer; list-style: none; }

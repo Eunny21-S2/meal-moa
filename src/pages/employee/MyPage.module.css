@@ -17,3 +17,4 @@
 .dates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 32px; padding: 4px 0 8px; }
 .dates li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--ground); }
 .dates span { color: var(--ink-soft); }
+.historyHead { margin-bottom: -4px; }

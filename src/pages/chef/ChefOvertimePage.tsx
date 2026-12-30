@@ -22,11 +22,11 @@ export function ChefOvertimePage() {
         <section className="card stack" aria-labelledby="notice-title">
           <div>
             <h2 id="notice-title">음식 공지</h2>
-            <p className="small soft">직원이 메인 화면을 열면 팝업으로 보입니다. 오늘 하루만 표시됩니다.</p>
+            <p className={`small soft ${css.lead}`}>직원이 메인 화면을 열면 팝업으로 보입니다. 오늘 하루만 표시됩니다.</p>
           </div>
-          <h3>먹어도 되는 음식</h3>
+          <h3 className={css.linesTitle}>먹어도 되는 음식</h3>
           <LineInputs label="되는 음식" lines={draft.ok} onChange={(lines) => setNoticeDraft({ ...draft, ok: lines })} />
-          <h3>먹으면 안 되는 음식</h3>
+          <h3 className={css.linesTitle}>먹으면 안 되는 음식</h3>
           <LineInputs label="안 되는 음식" lines={draft.no} onChange={(lines) => setNoticeDraft({ ...draft, no: lines })} />
           <div className={css.actions}>
             <button type="button" className="btn primary" disabled={posted || ok.length + no.length === 0}
@@ -43,7 +43,7 @@ export function ChefOvertimePage() {
         <section className="card stack" aria-labelledby="visitor-title">
           <div>
             <h2 id="visitor-title">오늘 방문 예정자 {visitors.length}명</h2>
-            <p className="small soft">예정 시각이 지나면 실제로 식사한 사람을 체크할 수 있습니다.</p>
+            <p className={`small soft ${css.lead}`}>예정 시각이 지나면 실제로 식사한 사람을 체크할 수 있습니다.</p>
           </div>
           {visitors.length === 0 && <p className="soft">방문 예정자가 없습니다.</p>}
           <ul className={css.visitors}>
@@ -53,7 +53,7 @@ export function ChefOvertimePage() {
                   <input type="checkbox" checked={o.ate ?? false} disabled={now.time < o.time}
                     onChange={(e) => setOvertimeAte(o.employeeId, e.target.checked)} />
                   <b>{o.time}</b> {findEmployee(o.employeeId)?.name}
-                  <span className={`tag ${o.ate ? 'ok' : ''}`}>{o.ate ? '식사함' : now.time < o.time ? '방문 전' : '확인 필요'}</span>
+                  <span className={`tag ${o.ate ? 'ok' : now.time < o.time ? '' : 'edit'}`}>{o.ate ? '식사함' : now.time < o.time ? '방문 전' : '확인 필요'}</span>
                 </label>
               </li>
             ))}

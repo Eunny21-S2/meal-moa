@@ -26,7 +26,7 @@ export function LineInputs({ label, lines, onChange }: { label: string; lines: s
           </li>
         ))}
       </ol>
-      <button type="button" className="btn" aria-label={`${label} 칸 추가`} onClick={add}>+ 칸 추가</button>
+      <button type="button" className={`btn ${css.addLine}`} aria-label={`${label} 칸 추가`} onClick={add}>+ 칸 추가</button>
     </>
   )
 }

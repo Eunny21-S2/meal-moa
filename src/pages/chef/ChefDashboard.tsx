@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useDemo } from '../../app/DemoContext'
-import { FoodNoticeView } from '../../components/FoodNoticeView'
 import { longDate } from '../../lib/date'
 import { DEADLINE_LABEL, MEAL_LABEL, MEALS, mealKey, requestPhase } from '../../lib/mealRules'
 import { employees } from '../../mocks/data'
@@ -9,53 +8,68 @@ import type { MealType } from '../../types'
 import { AttendeesDialog } from './AttendeesDialog'
 import css from './Chef.module.css'
 import { MenuDialog } from './MenuDialog'
-import { MenuStatus } from './MenuStatus'
 
 export function ChefDashboard() {
-  const { now, requests, overtime, foodNotice, findEmployee } = useDemo()
+  const { now, menus, requests, overtime, foodNotice, findEmployee } = useDemo()
   const [popup, setPopup] = useState<{ type: 'people' | 'menu'; meal: MealType } | null>(null)
+
+  const visitors = overtime.toSorted((a, b) => a.time.localeCompare(b.time))
+  const foods = foodNotice
+    ? [{ label: '먹어도 돼요', items: foodNotice.ok }, { label: '먹으면 안 돼요', items: foodNotice.no }].filter((g) => g.items.length > 0)
+    : []
 
   return (
     <div className="stack">
-      <h1>오늘 현황 <span className="soft">{longDate(now.date)}</span></h1>
-      <div className={css.meals}>
+      <div className="row between">
+        <h1>오늘 현황</h1>
+        <p className="soft edge">{longDate(now.date)}</p>
+      </div>
+
+      <div className={`card ${css.counts}`}>
         {MEALS.map((meal) => {
           const map = requests[mealKey(now.date, meal)] ?? {}
           const count = employees.filter((e) => map[e.id] === 'attend').length
           const open = requestPhase(now.date, meal, now) === 'open'
+          const published = menus.some((m) => m.date === now.date && m.meal === meal && m.status === 'published')
           return (
-            <div key={meal} className={css.meal}>
-              <section className="card">
-                <div className="row between">
-                  <h2>{MEAL_LABEL[meal]} 참석</h2>
-                  <span className={`tag ${open ? 'ok' : 'no'}`}>{open ? `${DEADLINE_LABEL[meal]} 마감 예정` : '신청 마감'}</span>
-                </div>
-                <p className={css.count}><b className="mark">{count}</b>명</p>
-                <button type="button" className={css.detail} aria-label={`${MEAL_LABEL[meal]} 명단 자세히 보기`}
-                  onClick={() => setPopup({ type: 'people', meal })}>&gt; 자세히 보기</button>
-              </section>
-              <p className="row small soft">식단 상태 <MenuStatus date={now.date} meal={meal} /></p>
-              <button type="button" className="btn primary" aria-label={`${MEAL_LABEL[meal]} 식단 입력`}
-                onClick={() => setPopup({ type: 'menu', meal })}>식단 입력</button>
-            </div>
+            <section key={meal} aria-label={MEAL_LABEL[meal]}>
+              <button type="button" className={css.attendees} aria-label={`${MEAL_LABEL[meal]} 참석 ${count}명, 명단 자세히 보기`}
+                onClick={() => setPopup({ type: 'people', meal })}>
+                <span>{MEAL_LABEL[meal]}</span>
+                <span className={css.count}><b className="mark">{count}</b>명</span>
+                <span className="small soft">{open ? `${DEADLINE_LABEL[meal]} 마감` : '신청 마감'}</span>
+                <span className={`small ${css.open}`}>&gt; 자세히 보기</span>
+              </button>
+              {/* 아직 공개하지 않아 할 일이 남은 식단만 진한 색으로 강조한다. */}
+              <button type="button" className={`btn ${published ? css.quiet : 'primary'}`}
+                onClick={() => setPopup({ type: 'menu', meal })}>
+                <span className="sr-only">{MEAL_LABEL[meal]}</span>{published ? '식단 수정' : '식단 입력'}
+              </button>
+            </section>
           )
         })}
       </div>
-      {popup?.type === 'people' && <AttendeesDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
-      {popup?.type === 'menu' && <MenuDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
 
-      <section className="card stack">
-        <div className="row between"><h2>오늘 시간 외 식사 예정</h2><Link to="/chef/overtime">시간 외·음식 공지</Link></div>
-        <ul className={css.overtime}>
-          {overtime.toSorted((a, b) => a.time.localeCompare(b.time)).map((o) => (
-            <li key={o.employeeId}><b>{o.time}</b> {findEmployee(o.employeeId)?.name}</li>
-          ))}
-        </ul>
-        <div className={`stack ${css.food}`}>
-          <h3>공지된 음식</h3>
-          {foodNotice ? <FoodNoticeView notice={foodNotice} /> : <p className="soft">오늘 공지한 음식이 없습니다.</p>}
+      <section className={`stack ${css.visit}`} aria-labelledby="visitor-title">
+        <div className={`row between ${css.head}`}>
+          <h2 id="visitor-title" className="edge">시간 외 식사</h2>
+          <span className="edge"><Link to="/chef/overtime" className={`small ${css.manage}`} aria-label="시간 외·음식 공지 관리">&gt; 관리</Link></span>
+        </div>
+        <div className="card stack">
+          {visitors.length === 0 ? <p className="soft">방문 예정자가 없습니다.</p> : (
+            <ul className={css.overtime}>
+              {visitors.map((o) => <li key={o.employeeId}><b>{o.time}</b> {findEmployee(o.employeeId)?.name}</li>)}
+            </ul>
+          )}
+          <div className={css.food}>
+            <p className="row between small soft"><span>공지된 음식{!foodNotice && ' 없음'}</span>{foodNotice && <span>{foodNotice.at} 등록</span>}</p>
+            {foods.map((g) => <p key={g.label} className="small"><b>{g.label}</b> {g.items.join(', ')}</p>)}
+          </div>
         </div>
       </section>
+
+      {popup?.type === 'people' && <AttendeesDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
+      {popup?.type === 'menu' && <MenuDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
     </div>
   )
 }

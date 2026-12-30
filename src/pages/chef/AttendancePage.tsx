@@ -36,7 +36,7 @@ export function AttendancePage() {
     <div className="stack">
       <h1>식수·참석 관리</h1>
       <WeekPicker date={date} today={now.date} holidays={holidays} onChange={setDate} />
-      <div className="row between">
+      <div className="row between date-row">
         <h2>{longDate(date)} {date === now.date ? <span className="soft">오늘</span> : date === tomorrow && <span className="soft">내일</span>}</h2>
         <button type="button" className="btn" onClick={() => setDate(date === now.date ? tomorrow : now.date)}>
           {date === now.date ? '내일로' : '오늘로'}
@@ -49,7 +49,7 @@ export function AttendancePage() {
         : requestPhase(date, meal, now) === 'notYet' ? <p className="notice">{longDate(addDays(date, -1))}부터 신청을 받습니다.</p>
           : !map ? <p className="notice">보관된 신청 기록이 없습니다.</p> : (
             <>
-              <p className="small soft">
+              <p className={`small soft edge ${css.hint}`}>
                 {recording ? '실제로 온 사람에 체크하세요. 참석 신청한 사람은 미리 체크되어 있습니다.'
                   : `실제 참석 결과는 ${date === now.date ? '오늘' : '당일'} ${RESULT_FROM_LABEL[meal]}부터 기록할 수 있습니다.`}
               </p>
