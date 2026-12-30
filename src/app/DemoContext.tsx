@@ -1,13 +1,27 @@
 /** 프로토타입용 메모리 상태. 새로고침하면 초기화되며 서버로 전송하지 않는다. */
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { localToday } from '../lib/date'
 import { canRecordResult, MEALS, mealKey, POST_DAILY_LIMIT, POST_MAX_LENGTH, requestPhase, textLength, type Now } from '../lib/mealRules'
 import {
-  buildRequests, CURRENT_EMPLOYEE_ID, DEMO_TIMES, DEMO_TODAY, employees, holidays,
+  buildRequests, chefDaysOff, CURRENT_EMPLOYEE_ID, DEMO_TIMES, employees,
   initialMenus, initialNotice, initialOvertime, initialPosts, initialRecords, initialShopping, past, type RequestMap, type ResultMap,
 } from '../mocks/data'
 import type { AttendanceRecord, FoodNotice, GuestPost, MealRequest, MealType, Menu, MenuDraft, OvertimeRequest, Role, ShoppingItem } from '../types'
 
+/** 앱을 열어 둔 채 자정이 지나거나, 화면을 껐다 다음 날 켜도 오늘이 바뀌게 한다. */
+function useToday() {
+  const [today, setToday] = useState(localToday)
+  useEffect(() => {
+    const check = () => setToday(localToday())
+    const timer = setInterval(check, 30_000)
+    document.addEventListener('visibilitychange', check)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check) }
+  }, [])
+  return today
+}
+
 function useDemoState() {
+  const today = useToday()
   const [role, setRole] = useState<Role | null>(null)
   const [time, setTime] = useState(DEMO_TIMES[0].time)
   const [requests, setRequests] = useState<RequestMap>(() => ({ ...past.requests, ...buildRequests() }))
@@ -31,7 +45,7 @@ function useDemoState() {
   const [seenMenus, setSeenMenus] = useState<string[]>([])
   const [profileId, setProfileId] = useState(employees[0].profileId)
 
-  const now: Now = { date: DEMO_TODAY, time }
+  const now: Now = { date: today, time }
   const me = { ...employees[0], profileId }
   const postsToday = posts.filter((p) => p.authorId === me.id && p.createdOn === now.date).length
   const validText = (text: string) => text.trim() !== '' && textLength(text.trim()) <= POST_MAX_LENGTH
@@ -75,7 +89,7 @@ function useDemoState() {
       setMenuDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: draft })),
     /** 식단을 확정해 직원에게 공개한다. 공개한 메뉴를 바꾸면 수정 시각과 최초 공개 메뉴를 남긴다. */
     confirmMenu: (date: string, meal: MealType, value: Pick<Menu, 'items' | 'comment'>) => {
-      if (value.items.length === 0 || holidays.includes(date)) return
+      if (value.items.length === 0 || chefDaysOff.includes(date)) return
       const at = `${now.date} ${now.time}`
       const old = menus.find((m) => m.date === date && m.meal === meal)
       const next: Menu = old?.status === 'published'
@@ -89,7 +103,7 @@ function useDemoState() {
       setPhotoDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: photos })),
     /** 사진만 바꾼다. 메뉴의 수정 표시는 남기지 않는다. 식단보다 먼저 올리면 메뉴가 빈 초안으로 보관했다가 식단과 함께 공개한다. */
     savePhotos: (date: string, meal: MealType, photos: string[]) => {
-      if (date < now.date || holidays.includes(date)) return
+      if (date < now.date || chefDaysOff.includes(date)) return
       setMenus((prev) => (prev.some((m) => m.date === date && m.meal === meal)
         ? prev.map((m) => (m.date === date && m.meal === meal ? { ...m, photos } : m))
         : [...prev, { date, meal, status: 'draft', items: [], photos }]))
@@ -101,7 +115,7 @@ function useDemoState() {
     myRequest: (date: string, meal: MealType): MealRequest | undefined =>
       requests[mealKey(date, meal)]?.[CURRENT_EMPLOYEE_ID],
     setMyRequest: (date: string, meal: MealType, value: MealRequest) => {
-      if (holidays.includes(date) || requestPhase(date, meal, now) !== 'open') return
+      if (chefDaysOff.includes(date) || requestPhase(date, meal, now) !== 'open') return
       const key = mealKey(date, meal)
       setRequests((prev) => ({ ...prev, [key]: { ...prev[key], [CURRENT_EMPLOYEE_ID]: value } }))
     },
@@ -112,7 +126,7 @@ function useDemoState() {
       setResultDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: ids })),
     /** 신청 내용은 그대로 두고 실제 참석 결과만 저장한다. */
     confirmResult: (date: string, meal: MealType, ids: string[]) => {
-      if (holidays.includes(date) || !canRecordResult(date, meal, now)) return
+      if (chefDaysOff.includes(date) || !canRecordResult(date, meal, now)) return
       const key = mealKey(date, meal)
       setResults((prev) => ({ ...prev, [key]: ids }))
       setResultDrafts(({ [key]: _done, ...rest }) => rest)

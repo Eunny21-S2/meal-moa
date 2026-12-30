@@ -2,13 +2,18 @@
  * 화면 확인용 임시 데이터. 실제 직원·식단과 관련이 없으며 어디에도 저장되지 않는다.
  * 실제 데이터 연동 시 이 폴더를 통째로 제거한다.
  */
-import { addDays, oneYearBefore } from '../lib/date'
+import { addDays, localToday, oneYearBefore } from '../lib/date'
 import { MEALS, mealKey } from '../lib/mealRules'
 import type {
   AttendanceRecord, ChefAbsence, Employee, FoodNotice, GuestPost, MealRequest, Menu, OvertimeRequest, ShoppingItem,
 } from '../types'
 
-export const DEMO_TODAY = '2026-12-28'
+/** 앱을 연 날. 예시 데이터는 모두 이 날을 기준으로 만들어 언제 열어도 오늘 자료가 있다. */
+export const DEMO_TODAY = localToday()
+const day = (offset: number) => addDays(DEMO_TODAY, offset)
+/** 예시 식단과 참석 결과를 만들어 두는 지난 날짜 수 */
+const PAST_DAYS = 30
+
 export const DEMO_TIMES = [
   { time: '08:30', label: '08:30 점심 마감 전' },
   { time: '10:00', label: '10:00 점심 마감 후' },
@@ -48,8 +53,8 @@ const samplePhotos = (label: string, count: number) => ['#cfdcd4', '#e6d9c0', '#
 
 function buildMenus(): Menu[] {
   const menus: Menu[] = []
-  for (let i = 1; i <= 27; i++) {
-    const date = `2026-12-${String(i).padStart(2, '0')}`
+  for (let i = 1; i <= PAST_DAYS; i++) {
+    const date = day(i - PAST_DAYS - 1)
     menus.push(
       { date, meal: 'lunch', status: 'published', items: LUNCHES[i % 5], publishedAt: `${addDays(date, -1)} 17:20`, photos: [] },
       { date, meal: 'dinner', status: 'published', items: DINNERS[i % 4], publishedAt: `${date} 08:10`, photos: [] },
@@ -60,15 +65,15 @@ function buildMenus(): Menu[] {
       date: DEMO_TODAY, meal: 'lunch', status: 'published', photos: samplePhotos('점심', 3),
       items: ['흑미밥', '소고기뭇국', '닭갈비', '감자채볶음', '배추김치'],
       comment: '닭갈비는 덜 맵게 준비했어요. 매운 양념은 따로 두겠습니다.',
-      publishedAt: '2026-12-27 17:20', editedAt: '2026-12-28 07:50',
+      publishedAt: `${day(-1)} 17:20`, editedAt: `${DEMO_TODAY} 07:50`,
     },
     {
       date: DEMO_TODAY, meal: 'dinner', status: 'published', photos: samplePhotos('저녁', 1),
       items: ['쌀밥', '김치찌개', '달걀말이', '멸치볶음', '구운 김'],
-      publishedAt: '2026-12-28 08:10',
+      publishedAt: `${DEMO_TODAY} 08:10`,
     },
     // 임시 저장: 직원 화면에는 '메뉴 등록 전'으로만 보여야 한다.
-    { date: '2026-12-29', meal: 'lunch', status: 'draft', photos: [], items: ['카레라이스', '유부된장국', '돈가스'] },
+    { date: day(1), meal: 'lunch', status: 'draft', photos: [], items: ['카레라이스', '유부된장국', '돈가스'] },
   )
   return menus
 }
@@ -93,9 +98,11 @@ export function buildRequests(): RequestMap {
   return map
 }
 
-export const holidays = ['2027-01-01']
+/** 요리사가 쉬는 날. 식단과 식사 신청은 없지만 식당은 언제나 이용할 수 있다. */
+export const chefDaysOff = [day(3)]
+/** 요리사가 하루 중 잠시 자리를 비우는 시간 */
 export const absences: ChefAbsence[] = [
-  { date: '2026-12-30', time: '14:00~17:00', note: '외부 교육으로 자리를 비웁니다. 저녁은 정상 운영합니다.' },
+  { date: day(2), time: '14:00~17:00', note: '외부 교육으로 자리를 비웁니다. 저녁은 정상 운영합니다.' },
 ]
 
 export const initialNotice: FoodNotice = {
@@ -118,12 +125,12 @@ export const POST_COLORS = [
 export const initialPosts: GuestPost[] = [
   ['e5', '오늘 미역국 정말 맛있었어요. 잘 먹었습니다!', 0, DEMO_TODAY, false],
   ['e1', '감자채볶음 또 해주세요', 2, DEMO_TODAY, false],
-  ['e8', '김치전에 막걸리 생각났어요', 1, '2026-12-27', true],
-  ['e3', '주말에도 따뜻한 밥 감사합니다', 3, '2026-12-27', false],
-  ['e12', '다음 주에 비빔밥 한 번 부탁드려요', 4, '2026-12-26', false],
-  ['e1', '돈가스 최고!', 0, '2026-12-25', true],
-  ['e17', '국이 조금 짰어요. 그래도 맛있게 먹었습니다', 3, '2026-12-24', false],
-  ['e20', '연말 잘 보내세요 요리사님', 2, '2026-12-23', false],
+  ['e8', '김치전에 막걸리 생각났어요', 1, day(-1), true],
+  ['e3', '주말에도 따뜻한 밥 감사합니다', 3, day(-1), false],
+  ['e12', '다음 주에 비빔밥 한 번 부탁드려요', 4, day(-2), false],
+  ['e1', '돈가스 최고!', 0, day(-3), true],
+  ['e17', '국이 조금 짰어요. 그래도 맛있게 먹었습니다', 3, day(-4), false],
+  ['e20', '다음 달에도 잘 부탁드려요 요리사님', 2, day(-5), false],
 ].map(([authorId, text, color, createdOn, edited], i) => ({
   id: `p${100 - i}`, authorId, text, color: POST_COLORS[color as number].value, createdOn, edited,
 }) as GuestPost)
@@ -143,11 +150,12 @@ export const initialRecords = buildMyRecords()
 
 /** 식사별로 실제 온 직원 id. 사전 신청과 따로 보관한다. */
 export type ResultMap = Record<string, string[]>
-/** 이번 달 지난 날짜의 신청과 확정된 결과. 로그인한 직원은 이용 기록과 맞춘다. */
+/** 지난 날짜의 신청과 확정된 결과. 로그인한 직원은 이용 기록과 맞춘다. */
 function buildPast() {
   const requests: RequestMap = {}
   const results: ResultMap = {}
-  for (let d = 1, date = '2026-12-01'; date < DEMO_TODAY; date = addDays(date, 1), d++) {
+  for (let d = 1; d <= PAST_DAYS; d++) {
+    const date = day(d - PAST_DAYS - 1)
     MEALS.forEach((meal, m) => {
       const key = mealKey(date, meal)
       requests[key] = {}
@@ -166,12 +174,12 @@ function buildPast() {
 }
 export const past = buildPast()
 /** 시간 외 식사는 참석 횟수와 별도로 표시한다. */
-export const myOvertimeDates = ['2026-10-14', '2026-11-19', '2026-12-08', '2026-12-22']
+export const myOvertimeDates = [day(-75), day(-39), day(-20), day(-6)]
 
 export const initialShopping: ShoppingItem[] = ([
-  ['2026-12-27', '소고기 양지', '2kg', true],
-  ['2026-12-27', '무', '3개', true],
-  ['2026-12-27', '참기름', '1병', false],
+  [day(-1), '소고기 양지', '2kg', true],
+  [day(-1), '무', '3개', true],
+  [day(-1), '참기름', '1병', false],
   [DEMO_TODAY, '돈가스용 등심', '5kg', false],
   [DEMO_TODAY, '카레 가루', '2봉', false],
   [DEMO_TODAY, '양배추', '4통', false],

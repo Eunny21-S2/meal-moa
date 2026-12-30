@@ -1,10 +1,11 @@
 import { addDays, dayOfMonth, longDate, shortDate, startOfWeek, weekDates, weekdayName } from '../lib/date'
 import css from './WeekPicker.module.css'
 
-export function WeekPicker({ date, today, holidays, onChange }: {
+export function WeekPicker({ date, today, daysOff, onChange }: {
   date: string
   today: string
-  holidays: string[]
+  /** 요리사가 쉬는 날 */
+  daysOff: string[]
   onChange: (date: string) => void
 }) {
   const monday = startOfWeek(date)
@@ -18,9 +19,9 @@ export function WeekPicker({ date, today, holidays, onChange }: {
       <div className={css.days}>
         {weekDates(monday).map((d) => (
           <button key={d} type="button" aria-pressed={d === date} onClick={() => onChange(d)}
-            aria-label={`${longDate(d)}${d === today ? ' 오늘' : ''}${holidays.includes(d) ? ' 휴무' : ''}`}>
+            aria-label={`${longDate(d)}${d === today ? ' 오늘' : ''}${daysOff.includes(d) ? ' 요리사 휴무' : ''}`}>
             <span>{weekdayName(d)}</span><b>{dayOfMonth(d)}</b>
-            <small>{holidays.includes(d) ? '휴무' : d === today ? '오늘' : '\u00a0'}</small>
+            <small>{daysOff.includes(d) ? '휴무' : d === today ? '오늘' : '\u00a0'}</small>
           </button>
         ))}
       </div>

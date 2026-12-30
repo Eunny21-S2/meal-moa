@@ -4,7 +4,7 @@ import { Icon } from '../../components/ui'
 import { WeekPicker } from '../../components/WeekPicker'
 import { addDays, longDate, shortDate, startOfWeek, weekDates, weekdayName } from '../../lib/date'
 import { MEAL_LABEL, MEALS } from '../../lib/mealRules'
-import { holidays } from '../../mocks/data'
+import { chefDaysOff } from '../../mocks/data'
 import type { MealType } from '../../types'
 import css from './Chef.module.css'
 import { MenuDialog } from './MenuDialog'
@@ -24,14 +24,14 @@ export function MenusPage() {
   return (
     <div className="stack">
       <h1>식단 관리</h1>
-      <WeekPicker date={date} today={now.date} holidays={holidays} onChange={setDate} />
+      <WeekPicker date={date} today={now.date} daysOff={chefDaysOff} onChange={setDate} />
 
       <div className="row between date-row">
         <h2>{longDate(date)} {dayName && <span className="soft">{dayName}</span>}</h2>
         {date !== tomorrow && <button type="button" className="btn" onClick={() => setDate(tomorrow)}>내일로</button>}
       </div>
 
-      {holidays.includes(date) ? <p className="notice">구내식당 휴무일이라 식단을 입력하지 않습니다.</p> : (
+      {chefDaysOff.includes(date) ? <p className="notice"><b>요리사 휴무일입니다.</b> 식단을 입력하지 않습니다.</p> : (
         <div className={css.meals}>
           {MEALS.map((meal) => {
             const menu = menus.find((m) => m.date === date && m.meal === meal)
@@ -70,7 +70,7 @@ export function MenusPage() {
           {weekDates(startOfWeek(date)).map((d) => (
             <li key={d} className={d === now.date ? css.today : ''}>
               <b>{shortDate(d)} {weekdayName(d)}</b>
-              {holidays.includes(d) ? <span className="tag no">휴무</span>
+              {chefDaysOff.includes(d) ? <span className="tag no">요리사 휴무</span>
                 : MEALS.map((m) => <span key={m} className={css.status}>{MEAL_LABEL[m]} <MenuStatus date={d} meal={m} /></span>)}
             </li>
           ))}

@@ -4,7 +4,7 @@ import { Segments } from '../../components/ui'
 import { WeekPicker } from '../../components/WeekPicker'
 import { addDays, longDate } from '../../lib/date'
 import { canRecordResult, MEAL_LABEL, MEALS, mealKey, requestPhase, RESULT_FROM_LABEL } from '../../lib/mealRules'
-import { employees, holidays } from '../../mocks/data'
+import { chefDaysOff, employees } from '../../mocks/data'
 import type { MealType } from '../../types'
 import css from './AttendancePage.module.css'
 
@@ -35,7 +35,7 @@ export function AttendancePage() {
   return (
     <div className="stack">
       <h1>식수·참석 관리</h1>
-      <WeekPicker date={date} today={now.date} holidays={holidays} onChange={setDate} />
+      <WeekPicker date={date} today={now.date} daysOff={chefDaysOff} onChange={setDate} />
       <div className="row between date-row">
         <h2>{longDate(date)} {date === now.date ? <span className="soft">오늘</span> : date === tomorrow && <span className="soft">내일</span>}</h2>
         <button type="button" className="btn" onClick={() => setDate(date === now.date ? tomorrow : now.date)}>
@@ -45,7 +45,7 @@ export function AttendancePage() {
       <Segments label="식사 선택" value={meal} onChange={setMeal}
         options={MEALS.map((value) => ({ value, label: MEAL_LABEL[value] }))} />
 
-      {holidays.includes(date) ? <p className="notice">구내식당 휴무일이라 식사 신청이 없습니다.</p>
+      {chefDaysOff.includes(date) ? <p className="notice"><b>요리사 휴무일입니다.</b> 식사 신청을 받지 않습니다.</p>
         : requestPhase(date, meal, now) === 'notYet' ? <p className="notice">{longDate(addDays(date, -1))}부터 신청을 받습니다.</p>
           : !map ? <p className="notice">보관된 신청 기록이 없습니다.</p> : (
             <>

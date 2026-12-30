@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useDemo } from '../../app/DemoContext'
 import { WeekPicker } from '../../components/WeekPicker'
 import { longDate, shortDate } from '../../lib/date'
-import { holidays } from '../../mocks/data'
+import { chefDaysOff } from '../../mocks/data'
 import type { ShoppingItem } from '../../types'
 import css from './ShoppingPage.module.css'
 
@@ -51,7 +51,7 @@ export function ShoppingPage() {
   return (
     <div className="stack">
       <h1>장보기 목록</h1>
-      <WeekPicker date={date} today={now.date} holidays={holidays} onChange={go} />
+      <WeekPicker date={date} today={now.date} daysOff={chefDaysOff} onChange={go} />
       <div className="row between date-row">
         <h2>{longDate(date)} {date === now.date && <span className="soft">오늘</span>}</h2>
         {date !== now.date && <button type="button" className="btn" onClick={() => go(now.date)}>오늘로</button>}

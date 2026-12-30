@@ -7,7 +7,7 @@ import { FoodNoticeView } from '../../components/FoodNoticeView'
 import { Segments } from '../../components/ui'
 import { addDays, startOfMonth, startOfWeek } from '../../lib/date'
 import { MEAL_LABEL, MEALS, requestPhase } from '../../lib/mealRules'
-import { holidays } from '../../mocks/data'
+import { chefDaysOff } from '../../mocks/data'
 import type { MealType, Menu } from '../../types'
 import css from './HomePage.module.css'
 import { RequestButtons } from './RequestButtons'
@@ -17,7 +17,7 @@ export function HomePage() {
   const [meal, setMeal] = useState<MealType>('lunch')
   const tomorrow = addDays(now.date, 1)
   const upcoming = [now.date, tomorrow]
-    .filter((date) => !holidays.includes(date))
+    .filter((date) => !chefDaysOff.includes(date))
     .flatMap((date) => MEALS.map((meal) => publicMenu(date, meal)))
     .filter((m): m is Menu => m !== undefined)
   const shown = upcoming.filter((m) => m.meal === meal)
@@ -43,7 +43,12 @@ export function HomePage() {
             value,
             label: <>{MEAL_LABEL[value]} 메뉴{upcoming.some((m) => m.meal === value && isNew(m)) && <> <span className="tag new">NEW</span></>}</>,
           }))} />
-        {shown.length === 0 && <p className="card board">아직 공개된 {MEAL_LABEL[meal]} 메뉴가 없습니다. 식사 신청은 할 수 있어요.</p>}
+        {shown.length === 0 && (
+          <p className="card board">
+            {chefDaysOff.includes(now.date) ? '오늘은 요리사 휴무일이라 식단이 없습니다. 식당은 평소처럼 이용할 수 있어요.'
+              : `아직 공개된 ${MEAL_LABEL[meal]} 메뉴가 없습니다. 식사 신청은 할 수 있어요.`}
+          </p>
+        )}
         <div className={css.menus}>
           {shown.map((m) => (
             <div key={m.date + m.meal} className={`card board ${css.menu}`}>

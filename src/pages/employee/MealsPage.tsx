@@ -6,7 +6,7 @@ import { Segments } from '../../components/ui'
 import { WeekPicker } from '../../components/WeekPicker'
 import { longDate, shortDate } from '../../lib/date'
 import { MEAL_LABEL, MEALS, mealKey, requestPhase } from '../../lib/mealRules'
-import { absences, holidays } from '../../mocks/data'
+import { absences, chefDaysOff } from '../../mocks/data'
 import type { MealType } from '../../types'
 import css from './MealsPage.module.css'
 import { RequestButtons } from './RequestButtons'
@@ -34,7 +34,7 @@ export function MealsPage() {
     }
   }, [seenKey])
 
-  const holiday = holidays.includes(date)
+  const chefOff = chefDaysOff.includes(date)
   const phase = requestPhase(date, meal, now)
   const absence = absences.filter((a) => a.date === date)
 
@@ -42,14 +42,14 @@ export function MealsPage() {
     <div className="stack">
       <h1>식단·식사 신청</h1>
 
-      <WeekPicker date={date} today={now.date} holidays={holidays} onChange={(d) => go(d)} />
+      <WeekPicker date={date} today={now.date} daysOff={chefDaysOff} onChange={(d) => go(d)} />
 
       <div className="row between date-row">
         <h2>{longDate(date)}</h2>
         {date !== now.date && <button className="btn" type="button" onClick={() => go(now.date)}>오늘로</button>}
       </div>
 
-      {holiday && <p className="notice"><b>구내식당 휴무일입니다.</b> 점심·저녁 식사를 신청할 수 없습니다.</p>}
+      {chefOff && <p className="notice"><b>요리사 휴무일입니다.</b> 식단과 식사 신청은 없지만, 식당은 평소처럼 이용할 수 있습니다.</p>}
       {absence.map((a) => <p key={a.time} className="notice"><b>요리사 부재 {a.time}</b> {a.note}</p>)}
 
       <Segments label="식사 선택" value={meal} onChange={(m) => go(date, m)}
@@ -70,14 +70,14 @@ export function MealsPage() {
             </>
           ) : (
             <p className="soft">
-              {holiday ? '휴무일에는 식단이 없습니다.'
+              {chefOff ? '요리사가 쉬는 날이라 식단이 없습니다.'
                 : phase === 'open' ? '아직 메뉴가 등록되지 않았습니다. 식사 신청은 먼저 할 수 있어요.'
                   : '등록된 메뉴가 없습니다.'}
             </p>
           )}
         </section>
 
-        {!holiday && (
+        {!chefOff && (
           <section className="card stack" aria-label="식사 신청">
             <RequestButtons date={date} meal={meal} />
           </section>

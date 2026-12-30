@@ -4,6 +4,12 @@ const NAMES = ['월', '화', '수', '목', '금', '토', '일']
 const toMs = (iso: string) => Date.parse(`${iso}T00:00:00Z`)
 const toIso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
+/** 사용자 기기의 시간대로 본 오늘 날짜 */
+export function localToday() {
+  const d = new Date()
+  return toIso(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+}
+
 export const addDays = (iso: string, days: number) => toIso(toMs(iso) + days * DAY)
 
 /** 월요일 = 0 ... 일요일 = 6 */
