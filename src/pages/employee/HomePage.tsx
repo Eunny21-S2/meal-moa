@@ -4,15 +4,16 @@ import { useDemo } from '../../app/DemoContext'
 import { ChefAvatar } from '../../components/Avatar'
 import { Dialog } from '../../components/Dialog'
 import { FoodNoticeView } from '../../components/FoodNoticeView'
-import { RequestTag, Segments } from '../../components/ui'
+import { Segments } from '../../components/ui'
 import { addDays, longDate, startOfMonth, startOfWeek } from '../../lib/date'
-import { MEAL_LABEL, MEALS } from '../../lib/mealRules'
+import { MEAL_LABEL, MEALS, requestPhase } from '../../lib/mealRules'
 import { holidays } from '../../mocks/data'
 import type { MealType, Menu } from '../../types'
 import css from './HomePage.module.css'
+import { RequestButtons } from './RequestButtons'
 
 export function HomePage() {
-  const { now, myRecords, publicMenu, isNew, myRequest, foodNotice, noticeIsNew, markNoticeSeen } = useDemo()
+  const { now, myRecords, publicMenu, isNew, foodNotice, noticeIsNew, markNoticeSeen } = useDemo()
   const [meal, setMeal] = useState<MealType>('lunch')
   const tomorrow = addDays(now.date, 1)
   const upcoming = [now.date, tomorrow]
@@ -35,25 +36,29 @@ export function HomePage() {
         </Dialog>
       )}
 
-      <section className="stack" aria-labelledby="menu-title">
-        <h2 id="menu-title">메뉴 알림</h2>
+      <section className="stack" aria-label="메뉴">
         <Segments label="식사 선택" value={meal} onChange={setMeal}
           options={MEALS.map((value) => ({
             value,
-            label: <>{MEAL_LABEL[value]}{upcoming.some((m) => m.meal === value && isNew(m)) && <> <span className="tag new">NEW</span></>}</>,
+            label: <>{MEAL_LABEL[value]} 메뉴{upcoming.some((m) => m.meal === value && isNew(m)) && <> <span className="tag new">NEW</span></>}</>,
           }))} />
         {shown.length === 0 && <p className="card">아직 공개된 {MEAL_LABEL[meal]} 메뉴가 없습니다. 식사 신청은 할 수 있어요.</p>}
         <div className={css.menus}>
           {shown.map((m) => (
-            <Link key={m.date + m.meal} to={`/meals?date=${m.date}&meal=${m.meal}`} className={`card ${css.menu}`}>
+            <div key={m.date + m.meal} className={`card ${css.menu}`}>
               <span className="row">
                 <b>{mealTitle(m)}</b>
                 {isNew(m) && <span className="tag new">NEW</span>}
                 {m.editedAt && <span className="tag edit">메뉴 수정</span>}
+                {requestPhase(m.date, m.meal, now) === 'closed' && <span className="tag">신청 마감</span>}
               </span>
               <span className={css.items}>{m.items.join(', ')}</span>
-              <span className="row small soft">내 신청 <RequestTag value={myRequest(m.date, m.meal)} /></span>
-            </Link>
+              <div className="row between">
+                <Link to={`/meals?date=${m.date}&meal=${m.meal}`} className={css.detail}
+                  aria-label={`${mealTitle(m)} 메뉴 자세히 보기`}>&gt; 자세히 보기</Link>
+                <RequestButtons date={m.date} meal={m.meal} small />
+              </div>
+            </div>
           ))}
         </div>
       </section>

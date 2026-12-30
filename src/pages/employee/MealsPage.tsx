@@ -2,13 +2,14 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { useDemo } from '../../app/DemoContext'
 import { PhotoCarousel } from '../../components/PhotoCarousel'
-import { RequestTag, Segments } from '../../components/ui'
+import { Segments } from '../../components/ui'
 import { WeekPicker } from '../../components/WeekPicker'
-import { addDays, longDate, shortDate } from '../../lib/date'
-import { DEADLINE_LABEL, MEAL_LABEL, MEALS, mealKey, requestPhase } from '../../lib/mealRules'
+import { longDate, shortDate } from '../../lib/date'
+import { MEAL_LABEL, MEALS, mealKey, requestPhase } from '../../lib/mealRules'
 import { absences, holidays } from '../../mocks/data'
 import type { MealType } from '../../types'
 import css from './MealsPage.module.css'
+import { RequestButtons } from './RequestButtons'
 
 export function MealsPage() {
   const demo = useDemo()
@@ -35,7 +36,6 @@ export function MealsPage() {
 
   const holiday = holidays.includes(date)
   const phase = requestPhase(date, meal, now)
-  const mine = demo.myRequest(date, meal)
   const absence = absences.filter((a) => a.date === date)
 
   return (
@@ -78,21 +78,8 @@ export function MealsPage() {
         </section>
 
         {!holiday && (
-          <section className="card stack" aria-labelledby="request-heading">
-            <div className="row between"><h2 id="request-heading">{MEAL_LABEL[meal]} 신청</h2><RequestTag value={mine} /></div>
-            <div className={css.choice}>
-              {(['attend', 'absent'] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={mine === v} disabled={phase !== 'open'}
-                  className={css[v]} onClick={() => demo.setMyRequest(date, meal, v)}>
-                  {v === 'attend' ? '참석' : '불참'}
-                </button>
-              ))}
-            </div>
-            <p className="small soft" role="status">
-              {phase === 'open' && `${longDate(date)} ${DEADLINE_LABEL[meal]}에 마감합니다. 그 전까지 바꿀 수 있어요.`}
-              {phase === 'closed' && '신청이 마감되어 변경할 수 없습니다.'}
-              {phase === 'notYet' && `${longDate(addDays(date, -1))}부터 신청할 수 있습니다.`}
-            </p>
+          <section className="card stack" aria-label="식사 신청">
+            <RequestButtons date={date} meal={meal} />
           </section>
         )}
       </div>
