@@ -44,7 +44,7 @@ export function MyPage() {
 
       <section className="stack" aria-labelledby="history-title">
         <div><h2 id="history-title">나의 이용 기록</h2>
-          <p className="small soft">요리사가 확정한 실제 참석 기준이며, 점심과 저녁을 각각 1회로 셉니다. 최근 1년까지 볼 수 있습니다.</p></div>
+          <p className={`small soft ${css.lead}`}>요리사가 확정한 실제 참석 기준이며, 점심과 저녁을 각각 1회로 셉니다. 최근 1년까지 볼 수 있습니다.</p></div>
         <Segments label="조회 단위" value={mode} onChange={setMode} options={[{ value: 'week', label: '주간' }, { value: 'month', label: '월간' }]} />
         <div className="card stack">
           <div className="row between">
@@ -58,7 +58,7 @@ export function MyPage() {
           </div>
           {mode === 'month' && <WeeklyBars monthStart={month} records={records} />}
           <div>
-            <h3>참석한 날짜</h3>
+            <h3 className={css.datesTitle}>참석한 날짜</h3>
             <DateList records={records} />
             {overtime.length > 0 && <p className="small soft">시간 외 식사: {overtime.map(longDate).join(', ')}</p>}
           </div>

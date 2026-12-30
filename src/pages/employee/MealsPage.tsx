@@ -44,7 +44,7 @@ export function MealsPage() {
 
       <WeekPicker date={date} today={now.date} holidays={holidays} onChange={(d) => go(d)} />
 
-      <div className="row between">
+      <div className={`row between ${css.date}`}>
         <h2>{longDate(date)}</h2>
         {date !== now.date && <button className="btn" type="button" onClick={() => go(now.date)}>오늘로</button>}
       </div>
@@ -60,7 +60,7 @@ export function MealsPage() {
           <div className="row">
             <h2 id="menu-heading" className="chalk title">{MEAL_LABEL[meal]} 메뉴</h2>
             {menu && demo.isNew(menu) && <span className="tag new">NEW</span>}
-            {menu?.editedAt && <span className="tag edit">메뉴 수정 {shortDate(menu.editedAt.slice(0, 10))} {menu.editedAt.slice(11)}</span>}
+            {menu?.editedAt && <span className="tag edit">수정 {shortDate(menu.editedAt.slice(0, 10))} {menu.editedAt.slice(11)}</span>}
           </div>
           {menu ? (
             <>

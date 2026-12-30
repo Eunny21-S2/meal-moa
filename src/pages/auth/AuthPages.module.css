@@ -13,15 +13,14 @@
 @keyframes nod { from { rotate: 0deg; } 40% { rotate: -24deg; } 70% { rotate: -6deg; } }
 @keyframes speak { from { opacity: 0; transform: scale(0.6); } }
 @media (prefers-reduced-motion: reduce) { .greeting svg, .bubble { animation: none; } }
-/* 공통 .card, .stack보다 우선하도록 태그를 함께 적는다. */
-section.panel { width: 100%; max-width: 400px; padding: 24px; }
+.panel { width: 100%; max-width: 400px; padding: 24px; }
 .fields { display: grid; gap: 12px; margin: 8px 0 4px; }
 .panel input:focus::placeholder { color: transparent; }
 .password { position: relative; }
 .password input { padding-right: 52px; }
 .password input::-ms-reveal { display: none; }
 .password button { position: absolute; top: 1px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-small); background: none; color: var(--ink-soft); }
-div.demo { gap: 8px; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 24px; }
+.demo { gap: 8px; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 24px; }
 .demo p { margin-bottom: 4px; }
 .center { text-align: center; }
 .error { color: var(--red); font-weight: 600; }

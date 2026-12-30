@@ -18,7 +18,7 @@ export function GuestbookPage() {
         <h1>방명록</h1>
         <button className="btn primary" type="button" disabled={left === 0} onClick={() => setEditing('new')}>글 남기기</button>
       </div>
-      <p className="soft" role="status">
+      <p className={`soft ${css.left}`} role="status">
         {left > 0 ? `오늘 ${left}개 더 쓸 수 있어요.` : `오늘 쓸 수 있는 ${POST_DAILY_LIMIT}개를 모두 썼어요. 내일 다시 쓸 수 있습니다.`}
       </p>
       <ul className={css.grid}>

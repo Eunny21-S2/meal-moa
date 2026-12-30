@@ -30,7 +30,7 @@ export function OvertimePage() {
         <section className="card stack" aria-labelledby="ot-title">
           <div>
             <h2 id="ot-title">오늘 방문 예정 신청</h2>
-            <p className="soft">{longDate(now.date)} 당일만 신청할 수 있습니다.</p>
+            <p className={`soft ${css.lead}`}>{longDate(now.date)} 당일만 신청할 수 있습니다.</p>
           </div>
           <p role="status" className={css.status}>
             {myOvertime ? <><span className="tag ok">신청됨</span> <b>{myOvertime.time}</b> 방문 예정</> : <span className="tag">미신청</span>}
@@ -41,7 +41,7 @@ export function OvertimePage() {
                 <WheelPicker label="방문 시" unit="시" options={hours} value={hour} onChange={(h) => setPicked(`${h}:${minute}`)} />
                 <WheelPicker label="방문 분" unit="분" options={minutes} value={minute} onChange={(m) => setPicked(`${hour}:${m}`)} />
               </div>
-              <p className="small soft">위아래로 움직여 시간을 고르세요.</p>
+              <p className={`small soft ${css.hint}`}>위아래로 움직여 시간을 고르세요.</p>
               <div className="row">
                 <button type="button" className="btn primary" disabled={myOvertime?.time === time} onClick={() => setMyOvertime(time)}>
                   {time} {myOvertime ? '시간으로 변경' : '방문 신청'}

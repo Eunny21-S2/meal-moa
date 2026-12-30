@@ -5,7 +5,7 @@ import { ChefAvatar } from '../../components/Avatar'
 import { Dialog } from '../../components/Dialog'
 import { FoodNoticeView } from '../../components/FoodNoticeView'
 import { Segments } from '../../components/ui'
-import { addDays, longDate, startOfMonth, startOfWeek } from '../../lib/date'
+import { addDays, startOfMonth, startOfWeek } from '../../lib/date'
 import { MEAL_LABEL, MEALS, requestPhase } from '../../lib/mealRules'
 import { holidays } from '../../mocks/data'
 import type { MealType, Menu } from '../../types'
@@ -21,14 +21,15 @@ export function HomePage() {
     .flatMap((date) => MEALS.map((meal) => publicMenu(date, meal)))
     .filter((m): m is Menu => m !== undefined)
   const shown = upcoming.filter((m) => m.meal === meal)
-  /** 화면이 오늘 기준이므로 오늘 식단에는 날짜를 붙이지 않고, 내일 식단만 구분한다. */
+  /** 칠판 제목. 오늘과 내일 식단이 함께 보일 수 있어 둘을 구분한다. */
+  const boardTitle = (m: Menu) => `${m.date === now.date ? '오늘의' : '내일의'} ${MEAL_LABEL[m.meal]}`
+  /** 코멘트 출처는 짧게, 내일 식단만 구분한다. */
   const mealTitle = (m: Menu) => `${m.date === now.date ? '' : '내일 '}${MEAL_LABEL[m.meal]}`
   const comments = upcoming.filter((m) => m.comment)
   const countSince = (from: string) => myRecords.filter((r) => r.date >= from && r.date <= now.date).length
 
   return (
     <div className="stack">
-      <h1>{longDate(now.date)}</h1>
       {foodNotice && noticeIsNew && (
         <Dialog title="시간 외 음식 공지" onClose={markNoticeSeen}>
           <FoodNoticeView notice={foodNotice} />
@@ -47,15 +48,15 @@ export function HomePage() {
           {shown.map((m) => (
             <div key={m.date + m.meal} className={`card board ${css.menu}`}>
               <span className="row">
-                <b className="chalk title">{mealTitle(m)}</b>
+                <b className="chalk title">{boardTitle(m)}</b>
                 {isNew(m) && <span className="tag new">NEW</span>}
-                {m.editedAt && <span className="tag edit">메뉴 수정</span>}
+                {m.editedAt && <span className="tag edit">수정</span>}
                 {requestPhase(m.date, m.meal, now) === 'closed' && <span className="tag">신청 마감</span>}
               </span>
               <span className="chalk">{m.items.join(', ')}</span>
               <div className="row between">
                 <Link to={`/meals?date=${m.date}&meal=${m.meal}`} className={css.detail}
-                  aria-label={`${mealTitle(m)} 메뉴 자세히 보기`}>&gt; 자세히 보기</Link>
+                  aria-label={`${boardTitle(m)} 메뉴 자세히 보기`}>&gt; 자세히 보기</Link>
                 <RequestButtons date={m.date} meal={m.meal} small />
               </div>
             </div>
@@ -63,16 +64,22 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="stack" aria-labelledby="comment-title">
-        <h2 id="comment-title">요리사 코멘트</h2>
-        {comments.length === 0 && <p className="card soft">등록된 코멘트가 없습니다.</p>}
-        {comments.map((m) => (
-          <div key={m.date + m.meal} className={`card ${css.comment}`}>
+      {comments.length === 0 && (
+        <section className="stack">
+          <h2>요리사 코멘트</h2>
+          <p className="card soft">등록된 코멘트가 없습니다.</p>
+        </section>
+      )}
+      {/* 코멘트는 식단마다 하나씩이라, 어느 식단의 말인지 제목에 함께 적는다. */}
+      {comments.map((m) => (
+        <section key={m.date + m.meal} className="stack">
+          <h2 className={css.commentTitle}>요리사 코멘트 <span className={`small soft ${css.from}`}>- {mealTitle(m)}</span></h2>
+          <div className={`card ${css.comment}`}>
             <ChefAvatar color="#f4a261" size={40} />
-            <div><p className="note quote">{m.comment}</p><p className="small soft">{mealTitle(m)}</p></div>
+            <p className="note quote">{m.comment}</p>
           </div>
-        ))}
-      </section>
+        </section>
+      ))}
 
       <section className="stack" aria-labelledby="record-title">
         <h2 id="record-title">나의 이용 기록</h2>

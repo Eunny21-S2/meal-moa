@@ -11,6 +11,9 @@
 .employeeNav a { display: flex; align-items: center; gap: 6px; padding: 0 14px; color: var(--ink-soft); font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
 .employeeNav a:global(.active) { color: var(--green-text); border-bottom-color: var(--green); }
 .employeeMain { max-width: 1080px; margin: auto; padding: 24px 16px 48px; }
+/* 묶음 사이는 28px로 멀게, 제목과 그 내용은 12px로 가깝게 둔다. (.stack 기본 간격 16px 기준) */
+.employeeMain > :global(.stack) > section + section { margin-top: 12px; }
+.employeeMain h2 + :global(.card) { margin-top: -4px; }
 
 .chefShell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: calc(100vh - 46px); }
 .chefSide { background: var(--surface); border-right: 1px solid var(--line); padding: 20px 12px; }

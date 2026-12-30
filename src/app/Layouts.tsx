@@ -48,7 +48,7 @@ export function EmployeeLayout() {
       <DemoBar />
       <header className={css.header}>
         <div className={css.headerInner}>
-          <strong className={css.brand}>구내식당</strong>
+          <strong className={css.brand}>밀-모아</strong>
           <nav className={css.employeeNav} aria-label="주요 메뉴">
             {EMPLOYEE_NAV.map((n) => <NavLink key={n.to} to={n.to}><Icon name={n.icon} />{n.label}</NavLink>)}
           </nav>

@@ -1,4 +1,7 @@
-.profiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.lead { margin-top: 4px; }
+.datesTitle { margin-bottom: 4px; }
+.profiles { display: grid; grid-template-columns: repeat(6, minmax(0, 56px)); gap: 6px; }
+.profiles svg { width: 100%; height: auto; }
 .profiles button { padding: 3px; line-height: 0; border: 3px solid transparent; border-radius: 50%; background: none; }
 .profiles button[aria-pressed='true'] { border-color: var(--green); }
 .totals { display: flex; flex-wrap: wrap; gap: 8px 40px; }
