@@ -1,8 +1,16 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import css from './Dialog.module.css'
 
-/** 공통 팝업. 닫기 버튼, Esc, 바깥 영역을 누르면 닫힌다. */
-export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+/**
+ * 공통 팝업. 닫기 버튼, Esc, 바깥 영역을 누르면 닫힌다.
+ * mustConfirm이면 닫기 버튼이 없고 바깥을 눌러도 닫히지 않으므로, 내용에 확인 버튼을 꼭 넣는다. (Esc는 키보드 사용자를 위해 유지)
+ */
+export function Dialog({ title, onClose, mustConfirm = false, children }: {
+  title: string
+  onClose: () => void
+  mustConfirm?: boolean
+  children: ReactNode
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
@@ -18,11 +26,11 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
         e.preventDefault()
         onClose()
       }}
-      onPointerDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      onPointerDown={(e) => { if (!mustConfirm && e.target === e.currentTarget) onClose() }}>
       <div className={`stack ${css.body}`}>
         <div className="row between">
           <h2 id={titleId}>{title}</h2>
-          <button type="button" className="btn" onClick={onClose}>닫기</button>
+          {!mustConfirm && <button type="button" className="btn" onClick={onClose}>닫기</button>}
         </div>
         {children}
       </div>

@@ -28,7 +28,6 @@ export interface Menu {
 export interface MenuDraft {
   lines: string[]
   comment: string
-  photos: string[]
 }
 
 export interface GuestPost {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useDemo } from '../../app/DemoContext'
+import { Icon } from '../../components/ui'
 import { longDate } from '../../lib/date'
 import { DEADLINE_LABEL, MEAL_LABEL, MEALS, mealKey, requestPhase } from '../../lib/mealRules'
 import { employees } from '../../mocks/data'
@@ -8,10 +9,11 @@ import type { MealType } from '../../types'
 import { AttendeesDialog } from './AttendeesDialog'
 import css from './Chef.module.css'
 import { MenuDialog } from './MenuDialog'
+import { PhotosDialog } from './PhotosDialog'
 
 export function ChefDashboard() {
   const { now, menus, requests, overtime, foodNotice, findEmployee } = useDemo()
-  const [popup, setPopup] = useState<{ type: 'people' | 'menu'; meal: MealType } | null>(null)
+  const [popup, setPopup] = useState<{ type: 'people' | 'menu' | 'photos'; meal: MealType } | null>(null)
 
   const visitors = overtime.toSorted((a, b) => a.time.localeCompare(b.time))
   const foods = foodNotice
@@ -41,10 +43,14 @@ export function ChefDashboard() {
                 <span className={`small ${css.open}`}>&gt; 자세히 보기</span>
               </button>
               {/* 아직 공개하지 않아 할 일이 남은 식단만 진한 색으로 강조한다. */}
-              <button type="button" className={`btn ${published ? css.quiet : 'primary'}`}
-                onClick={() => setPopup({ type: 'menu', meal })}>
-                <span className="sr-only">{MEAL_LABEL[meal]}</span>{published ? '식단 수정' : '식단 입력'}
-              </button>
+              <div className={css.countActions}>
+                <button type="button" className={`btn ${published ? css.quiet : 'primary'}`}
+                  onClick={() => setPopup({ type: 'menu', meal })}>
+                  <span className="sr-only">{MEAL_LABEL[meal]}</span>{published ? '식단 수정' : '식단 입력'}
+                </button>
+                <button type="button" className={`btn ${css.camera}`} aria-label={`${MEAL_LABEL[meal]} 사진`} title="사진"
+                  onClick={() => setPopup({ type: 'photos', meal })}><Icon name="camera" /></button>
+              </div>
             </section>
           )
         })}
@@ -69,6 +75,7 @@ export function ChefDashboard() {
       </section>
 
       {popup?.type === 'people' && <AttendeesDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
+      {popup?.type === 'photos' && <PhotosDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
       {popup?.type === 'menu' && <MenuDialog date={now.date} meal={popup.meal} onClose={() => setPopup(null)} />}
     </div>
   )

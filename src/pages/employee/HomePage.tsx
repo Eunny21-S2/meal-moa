@@ -31,7 +31,7 @@ export function HomePage() {
   return (
     <div className="stack">
       {foodNotice && noticeIsNew && (
-        <Dialog title="시간 외 음식 공지" onClose={markNoticeSeen}>
+        <Dialog title="시간 외 음식 공지" onClose={markNoticeSeen} mustConfirm>
           <FoodNoticeView notice={foodNotice} />
           <button type="button" className="btn primary" onClick={markNoticeSeen}>확인했어요</button>
         </Dialog>

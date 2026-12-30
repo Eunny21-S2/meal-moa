@@ -3,6 +3,9 @@
 .meals + section { margin-top: 12px; }
 .meal { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .meal > section { flex: 1; }
+.mealActions { display: flex; gap: 8px; }
+.mealActions > :first-child { flex: 1; }
+.mealActions :global(.btn) { padding-inline: 12px; white-space: nowrap; }
 .meal :global(.tag) { white-space: normal; }
 .items li { padding: 4px 0; border-bottom: 1px solid var(--ground); }
 .items li:last-child, .people li:last-child, .week li:last-child, .more a:last-child { border-bottom: 0; }
@@ -43,9 +46,14 @@
 .attendees:hover .open { text-decoration: underline; }
 .attendees:focus-visible { outline-offset: -5px; border-radius: var(--radius); }
 /* 보이는 크기만 줄이고, 손가락으로 누르는 범위는 위아래 4px씩 넓혀 44px를 지킨다. */
-.counts :global(.btn) { position: relative; justify-self: center; min-height: 36px; padding: 4px 18px; }
-.counts :global(.btn)::after { content: ''; position: absolute; inset: -5px; }
-.quiet { border-color: transparent; background: var(--green-soft); color: var(--green-text); }
+.counts :global(.btn) { position: relative; min-height: 36px; padding: 4px 12px; }
+.counts :global(.btn)::after { content: ''; position: absolute; inset: -5px -3px; }
+.countActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.camera { border-color: transparent; background: var(--amber-soft); color: #756b62; /* 살구색 바탕에 어울리는 따뜻한 회색 */ }
+/* 정사각형은 옆의 긴 버튼에 비해 좁아 보여서 가로를 조금 더 길게 둔다. */
+.countActions .camera { flex: none; width: 42px; padding: 0; }
+.mealActions .camera { flex: none; width: 48px; padding: 0; }
+.quiet { border-color: transparent; background: var(--green-soft); color: #596255; /* 연한 초록 바탕에 어울리는 회색 */ }
 .count { margin: 2px 0; font-weight: 600; }
 .count b { display: inline-block; margin-right: 2px; font-size: 2.5rem; line-height: 1.2; }
 .open { margin-top: 6px; color: var(--green-text); font-weight: 600; }

@@ -50,7 +50,7 @@ export function PhotoPicker({ photos, onChange }: { photos: string[]; onChange: 
 
   return (
     <section className={css.area} aria-label="음식 사진">
-      <h3>음식 사진 <span className="small soft">{photos.length}/{MAX_PHOTOS}장 (선택)</span></h3>
+      <h3>음식 사진 <span className="small soft">{photos.length}/{MAX_PHOTOS}장</span></h3>
       <ul ref={track} className={css.track} tabIndex={-1} onScroll={onScroll}>
         {photos.map((src, i) => {
           const open = selected === src && index === i

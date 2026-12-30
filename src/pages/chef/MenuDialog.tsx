@@ -7,7 +7,6 @@ import { menuText, shareMenu } from '../../lib/shareMenu'
 import type { MealType, MenuDraft } from '../../types'
 import css from './Chef.module.css'
 import { cleanLines, LineInputs } from './LineInputs'
-import { PhotoPicker } from './PhotoPicker'
 
 const BLANK = ['', '', '', '', '']
 const SHARE_MESSAGE = {
@@ -23,13 +22,13 @@ export function MenuDialog({ date, meal, onClose }: { date: string; meal: MealTy
   const menu = menus.find((m) => m.date === date && m.meal === meal)
   const past = date < now.date
   const draft: MenuDraft = menuDrafts[mealKey(date, meal)]
-    ?? { lines: menu?.items ?? BLANK, comment: menu?.comment ?? '', photos: menu?.photos ?? [] }
-  const { lines, photos } = draft
+    ?? { lines: menu?.items.length ? menu.items : BLANK, comment: menu?.comment ?? '' }
+  const { lines } = draft
   const comment = draft.comment.trim()
   const items = cleanLines(lines)
   const published = menu?.status === 'published'
   const confirmed = published && items.join('\n') === menu.items.join('\n')
-    && comment === (menu.comment ?? '') && photos.join('\n') === menu.photos.join('\n')
+    && comment === (menu.comment ?? '')
 
   // 팝업을 연 뒤 확정해도 제목이 바뀌지 않게, 열 때의 상태로 정한다.
   const [title] = useState(past ? '최종 메뉴 수정' : published ? '식단 수정' : '식단 입력')
@@ -46,11 +45,10 @@ export function MenuDialog({ date, meal, onClose }: { date: string; meal: MealTy
         <textarea className={css.comment} rows={2} maxLength={100} value={draft.comment}
           onChange={(e) => update({ comment: e.target.value })} />
       </label>
-      {!past && <PhotoPicker photos={photos} onChange={(next) => update({ photos: next })} />}
 
       <div className={css.actions}>
         <button type="button" className="btn primary" disabled={confirmed || items.length === 0}
-          onClick={() => confirmMenu(date, meal, { items, comment: comment || undefined, photos })}>{confirmed ? '확정됨' : '확정'}</button>
+          onClick={() => confirmMenu(date, meal, { items, comment: comment || undefined })}>{confirmed ? '확정됨' : '확정'}</button>
         {!past && <button type="button" className="btn" disabled={!confirmed}
           onClick={async () => { if (menu) setShared(await shareMenu(menu)) }}>공유</button>}
       </div>

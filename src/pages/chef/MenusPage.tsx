@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useDemo } from '../../app/DemoContext'
+import { Icon } from '../../components/ui'
 import { WeekPicker } from '../../components/WeekPicker'
 import { addDays, longDate, shortDate, startOfWeek, weekDates, weekdayName } from '../../lib/date'
 import { MEAL_LABEL, MEALS } from '../../lib/mealRules'
@@ -8,6 +9,7 @@ import type { MealType } from '../../types'
 import css from './Chef.module.css'
 import { MenuDialog } from './MenuDialog'
 import { MenuStatus } from './MenuStatus'
+import { PhotosDialog } from './PhotosDialog'
 
 /** 오늘 식단은 대시보드에서 바로 입력하므로, 여기서는 내일을 먼저 보여준다. */
 export function MenusPage() {
@@ -15,6 +17,7 @@ export function MenusPage() {
   const tomorrow = addDays(now.date, 1)
   const [date, setDate] = useState(tomorrow)
   const [editing, setEditing] = useState<MealType | null>(null)
+  const [photosOf, setPhotosOf] = useState<MealType | null>(null)
   const past = date < now.date
   const dayName = date === now.date ? '오늘' : date === tomorrow ? '내일' : past ? '지난 식단' : ''
 
@@ -37,17 +40,23 @@ export function MenusPage() {
               <div key={meal} className={css.meal}>
                 <section className="card stack">
                   <div className="row between"><h2>{MEAL_LABEL[meal]}</h2><MenuStatus date={date} meal={meal} /></div>
-                  {menu ? <ul className={css.items}>{menu.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                  {menu?.items.length ? <ul className={css.items}>{menu.items.map((item) => <li key={item}>{item}</li>)}</ul>
                     : <p className="soft">{past ? '등록된 식단이 없습니다.' : '아직 입력하지 않았습니다.'}</p>}
                   {menu?.comment && <p className="small"><b>코멘트</b> {menu.comment}</p>}
                   {!past && menu && menu.photos.length > 0 && <p className="small soft">사진 {menu.photos.length}장</p>}
                   {menu?.firstItems && <p className="small soft">최초 공개 메뉴: {menu.firstItems.join(', ')}</p>}
                 </section>
                 {(!past || menu) && (
-                  <button type="button" className={past ? 'btn' : 'btn primary'} onClick={() => setEditing(meal)}
-                    aria-label={`${MEAL_LABEL[meal]} ${action}`}>
-                    {action}
-                  </button>
+                  <div className={css.mealActions}>
+                    <button type="button" className={past ? 'btn' : 'btn primary'} onClick={() => setEditing(meal)}
+                      aria-label={`${MEAL_LABEL[meal]} ${action}`}>
+                      {action}
+                    </button>
+                    {!past && (
+                      <button type="button" className={`btn ${css.camera}`} aria-label={`${MEAL_LABEL[meal]} 사진`} title="사진"
+                        onClick={() => setPhotosOf(meal)}><Icon name="camera" /></button>
+                    )}
+                  </div>
                 )}
               </div>
             )
@@ -68,6 +77,7 @@ export function MenusPage() {
         </ul>
       </section>
 
+      {photosOf && <PhotosDialog date={date} meal={photosOf} onClose={() => setPhotosOf(null)} />}
       {editing && <MenuDialog date={date} meal={editing} onClose={() => setEditing(null)} />}
     </div>
   )

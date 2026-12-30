@@ -19,6 +19,8 @@ function useDemoState() {
   const [menus, setMenus] = useState<Menu[]>(initialMenus)
   /** 요리사가 입력 중인 식단. 확정하기 전에는 직원에게 보이지 않는다. */
   const [menuDrafts, setMenuDrafts] = useState<Record<string, MenuDraft>>({})
+  /** 요리사가 고르는 중인 사진. 저장하기 전에는 직원에게 보이지 않는다. */
+  const [photoDrafts, setPhotoDrafts] = useState<Record<string, string[]>>({})
   const [posts, setPosts] = useState<GuestPost[]>(initialPosts)
   const [overtime, setOvertimeList] = useState<OvertimeRequest[]>(initialOvertime)
   const [notice, setNotice] = useState<FoodNotice | undefined>(initialNotice)
@@ -72,15 +74,26 @@ function useDemoState() {
     setMenuDraft: (date: string, meal: MealType, draft: MenuDraft) =>
       setMenuDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: draft })),
     /** 식단을 확정해 직원에게 공개한다. 공개한 메뉴를 바꾸면 수정 시각과 최초 공개 메뉴를 남긴다. */
-    confirmMenu: (date: string, meal: MealType, value: Pick<Menu, 'items' | 'comment' | 'photos'>) => {
+    confirmMenu: (date: string, meal: MealType, value: Pick<Menu, 'items' | 'comment'>) => {
       if (value.items.length === 0 || holidays.includes(date)) return
       const at = `${now.date} ${now.time}`
       const old = menus.find((m) => m.date === date && m.meal === meal)
       const next: Menu = old?.status === 'published'
         ? { ...old, ...value, ...(old.items.join('\n') !== value.items.join('\n') && { editedAt: at, firstItems: old.firstItems ?? old.items }) }
-        : { date, meal, ...value, status: 'published', publishedAt: at }
+        : { date, meal, ...value, photos: old?.photos ?? [], status: 'published', publishedAt: at }
       setMenus((prev) => [...prev.filter((m) => m !== old), next])
       setMenuDrafts(({ [mealKey(date, meal)]: _done, ...rest }) => rest)
+    },
+    photoDrafts,
+    setPhotoDraft: (date: string, meal: MealType, photos: string[]) =>
+      setPhotoDrafts((prev) => ({ ...prev, [mealKey(date, meal)]: photos })),
+    /** 사진만 바꾼다. 메뉴의 수정 표시는 남기지 않는다. 식단보다 먼저 올리면 메뉴가 빈 초안으로 보관했다가 식단과 함께 공개한다. */
+    savePhotos: (date: string, meal: MealType, photos: string[]) => {
+      if (date < now.date || holidays.includes(date)) return
+      setMenus((prev) => (prev.some((m) => m.date === date && m.meal === meal)
+        ? prev.map((m) => (m.date === date && m.meal === meal ? { ...m, photos } : m))
+        : [...prev, { date, meal, status: 'draft', items: [], photos }]))
+      setPhotoDrafts(({ [mealKey(date, meal)]: _done, ...rest }) => rest)
     },
     isNew: (menu: Menu) => menu.date >= now.date && !seenMenus.includes(mealKey(menu.date, menu.meal)),
     markSeen: (key: string) => setSeenMenus((prev) => (prev.includes(key) ? prev : [...prev, key])),
